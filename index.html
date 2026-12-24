@@ -1,27 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DramaKilat v2 - Streaming Drama Pendek</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DramaKilat v3 - Streaming Drama Pendek</title>
   <style>
-    /* =========================================================
-       DESIGN TOKENS & RESET
-    ========================================================= */
     :root {
-      --bg: #0b0b10;
-      --surface: #15151f;
-      --surface-2: #1c1c29;
-      --surface-3: #252536;
-      --border: #262636;
-      --crimson: #ff2e63;
-      --crimson-glow: rgba(255, 46, 99, 0.35);
-      --gold: #f59e0b;
-      --gold-glow: rgba(245, 158, 11, 0.28);
-      --emerald: #10b981;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f6fb;
+      --muted: #9aa4b2;
+      --primary: #ff2d55;
+      --primary-2: #ff6b81;
+      --gold: #f5b942;
+      --success: #22c55e;
+      --radius: 16px;
     }
 
     * {
@@ -29,2444 +24,911 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
+      width: 100%;
       height: 100%;
-      background: #050508;
+      background: #050608;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
       overflow: hidden;
     }
 
-    #app-wrapper {
-      width: 100%;
-      height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(255, 46, 99, 0.09), transparent 42%),
-        radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.08), transparent 42%),
-        #050508;
-    }
-
-    #app {
+    /* App Shell */
+    .app-shell {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 480px;
       height: 100dvh;
+      margin: 0 auto;
       background: var(--bg);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-    }
-
-    @media (min-width: 500px) {
-      #app {
-        height: min(900px, 96dvh);
-        border-radius: 30px;
-        border: 1px solid #2a2a3b;
-        box-shadow: 0 32px 96px rgba(0, 0, 0, 0.9), 0 0 0 6px #12121a;
-      }
-    }
-
-    /* =========================================================
-       VIEWS & HEADER
-    ========================================================= */
-    #views-container {
-      flex: 1;
-      position: relative;
       overflow: hidden;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
 
+    /* Views */
     .view {
-      position: absolute;
-      inset: 0;
+      display: none;
+      flex: 1;
+      flex-direction: column;
       overflow-y: auto;
       overflow-x: hidden;
-      padding-bottom: calc(84px + var(--safe-bottom));
-      display: none;
-      scrollbar-width: none;
-    }
-    .view::-webkit-scrollbar { display: none; }
-    .view.active { display: block; animation: fadeIn 0.2s ease; }
-    .view.full-view { padding-bottom: 0; overflow: hidden; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      padding-bottom: 18px;
+      scroll-behavior: smooth;
     }
 
-    .top-bar {
+    .view.active {
+      display: flex;
+    }
+
+    .view-player {
+      padding-bottom: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* Header */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(11, 11, 16, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 10px;
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      font-size: 19px;
       font-weight: 800;
-      font-size: 18px;
       letter-spacing: -0.4px;
+      white-space: nowrap;
     }
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--crimson), #ff6b6b);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px var(--crimson-glow);
-    }
-    .accent { color: var(--crimson); }
-    .gold-text { color: var(--gold); }
 
-    .coin-pill {
+    .brand span {
+      color: var(--primary);
+    }
+
+    .coin-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      gap: 6px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
       color: var(--gold);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Search & Filter */
+    .search-wrap {
+      padding: 12px 16px 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* =========================================================
-       BUTTONS, INPUTS, CHIPS & CARDS
-    ========================================================= */
-    .btn {
-      border: none;
-      border-radius: 11px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      margin: 0 16px 14px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #3b1024 0%, #1c1028 55%, #0f1629 100%);
+      border: 1px solid rgba(255, 45, 85, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
-    .btn-primary { background: var(--crimson); color: #fff; box-shadow: 0 6px 18px var(--crimson-glow); }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; box-shadow: 0 6px 18px var(--gold-glow); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid var(--border); }
-    .btn-danger { background: rgba(255, 46, 99, 0.14); color: var(--crimson); border: 1px solid rgba(255, 46, 99, 0.35); }
-    .btn-sm { padding: 6px 11px; font-size: 11px; border-radius: 8px; }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 14px;
-      margin: 12px 16px;
-    }
-    .search-box input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-size: 13px;
-      user-select: text;
-    }
-
-    .hero-wrap {
-      position: relative;
-      margin: 0 16px 16px;
-      border-radius: 18px;
-      overflow: hidden;
-      height: 235px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .hero-slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-      pointer-events: none;
-    }
-    .hero-slide.active { opacity: 1; pointer-events: auto; }
-    .hero-art { position: absolute; inset: 0; }
-    .hero-gradient {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(0deg, rgba(11,11,16,0.96) 8%, rgba(11,11,16,0.45) 55%, rgba(11,11,16,0.12) 100%);
-    }
-    .hero-content { position: absolute; left: 16px; right: 16px; bottom: 16px; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--crimson);
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
       color: #fff;
-    }
-    .badge.gold { background: var(--gold); color: #111; }
-    .hero-title { font-size: 19px; font-weight: 800; line-height: 1.22; margin: 7px 0 5px; }
-    .hero-meta { font-size: 11px; color: #cbd5e1; margin-bottom: 11px; }
-    .hero-dots {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      display: flex;
-      gap: 5px;
-      z-index: 4;
-    }
-    .hero-dot { width: 6px; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.35); transition: all 0.25s; }
-    .hero-dot.active { width: 18px; background: var(--crimson); }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 2px 16px 14px;
-      scrollbar-width: none;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      flex: 0 0 auto;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
       cursor: pointer;
     }
-    .chip.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
 
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px 16px 10px;
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
-    .section-title { font-size: 15px; font-weight: 800; }
-    .section-sub { font-size: 11px; color: var(--text-muted); }
 
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Section Header */
+    .sec-head {
+      padding: 4px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sec-head h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .sec-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Drama Grid */
     .drama-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      padding: 0 16px 18px;
+      padding: 0 16px;
     }
+
     .drama-card {
       background: var(--surface);
-      border-radius: 14px;
-      overflow: hidden;
       border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
       cursor: pointer;
-      transition: transform 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
     }
-    .drama-card:active { transform: scale(0.97); }
-    .drama-poster { position: relative; aspect-ratio: 3 / 4; width: 100%; overflow: hidden; }
-    .drama-tag { position: absolute; top: 8px; left: 8px; z-index: 2; }
-    .drama-views {
+
+    .drama-card:active {
+      transform: scale(0.97);
+    }
+
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #1a1f2c;
+      overflow: hidden;
+    }
+
+    .poster-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .poster-tag {
       position: absolute;
-      bottom: 8px;
-      right: 8px;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
       font-size: 10px;
       font-weight: 700;
-      background: rgba(0,0,0,0.75);
-      padding: 2px 6px;
-      border-radius: 6px;
-      z-index: 2;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
-    .drama-info { padding: 10px; }
-    .drama-title {
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-title {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.3;
+      margin-bottom: 4px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      min-height: 34px;
-      margin-bottom: 4px;
     }
-    .drama-meta { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin: 0 16px 14px;
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
     }
-    .card-title { font-size: 14px; font-weight: 800; }
-    .card-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-      margin: 12px 16px 14px;
-    }
-    .sub-tab {
+    /* Player Stage */
+    .player-stage {
+      position: relative;
       flex: 1;
-      text-align: center;
-      padding: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .sub-tab.active { background: var(--surface-3); color: var(--text); }
-
-    .list-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px;
-      margin: 0 16px 10px;
-      cursor: pointer;
-    }
-    .list-thumb { width: 52px; height: 68px; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
-    .list-info { flex: 1; min-width: 0; }
-    .list-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .list-sub { font-size: 11px; color: var(--text-muted); }
-
-    .empty-state { text-align: center; padding: 48px 24px; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
-
-    /* =========================================================
-       PROFILE & BONUS SECTION
-    ========================================================= */
-    .profile-head {
-      margin: 12px 16px 14px;
-      background: linear-gradient(145deg, #1d1b2d, #14141e);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .avatar-box {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid var(--crimson);
-      background: var(--surface-3);
-    }
-
-    .streak-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-      margin: 12px 0;
-    }
-    .streak-day {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 2px;
-      text-align: center;
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-    .streak-day.claimed { background: rgba(16, 185, 129, 0.14); border-color: var(--emerald); color: var(--emerald); }
-    .streak-day.today { background: rgba(245, 158, 11, 0.16); border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px var(--gold-glow); }
-    .streak-coin { font-weight: 800; font-size: 11px; margin-top: 3px; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 0 16px 14px;
-    }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-    .stat-val { font-size: 20px; font-weight: 900; color: var(--text); }
-    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-
-    .menu-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 12px;
-    }
-    .menu-row:last-child { border-bottom: none; padding-bottom: 2px; }
-
-    .toggle {
-      width: 44px;
-      height: 24px;
-      background: #2f2f40;
-      border-radius: 99px;
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.2s;
-    }
-    .toggle::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      transition: transform 0.2s;
-    }
-    .toggle.on { background: var(--crimson); }
-    .toggle.on.gold { background: var(--gold); }
-    .toggle.on::after { transform: translateX(20px); }
-
-    .log-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 12px;
-    }
-    .log-item:last-child { border-bottom: none; }
-    .log-plus { color: var(--emerald); font-weight: 800; }
-    .log-minus { color: var(--crimson); font-weight: 800; }
-
-    /* =========================================================
-       BOTTOM NAV
-    ========================================================= */
-    #bottom-nav {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      display: flex;
-      background: rgba(14, 14, 21, 0.96);
-      backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      padding: 8px 4px calc(10px + var(--safe-bottom));
-    }
-    .nav-btn {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      position: relative;
-    }
-    .nav-btn.active { color: var(--crimson); }
-    .nav-dot {
-      position: absolute;
-      top: 0;
-      right: 26%;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-      display: none;
-    }
-    .nav-dot.show { display: block; }
-
-    /* =========================================================
-       VERTICAL 9:16 PLAYER
-    ========================================================= */
-    #player-stage {
-      position: relative;
       width: 100%;
-      height: calc(100% - 62px - var(--safe-bottom));
       background: #000;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
-    #player-canvas { width: 100%; height: 100%; display: block; }
 
-    .player-top {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.82), transparent);
-      z-index: 10;
-    }
-    .player-title { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-ep-label { font-size: 11px; color: var(--gold); font-weight: 700; }
-
-    .subtitle-box {
-      position: absolute;
-      left: 14px;
-      right: 76px;
-      bottom: 84px;
-      z-index: 9;
+    #playerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
       pointer-events: none;
-      transition: opacity 0.2s;
-    }
-    .speaker-badge {
-      display: inline-block;
-      background: var(--crimson);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 5px;
-      margin-bottom: 5px;
-    }
-    .subtitle-text {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.38;
-      color: #fff;
-      background: rgba(0,0,0,0.55);
-      padding: 6px 10px;
-      border-radius: 8px;
-      display: inline-block;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
     }
 
-    .action-rail {
-      position: absolute;
-      right: 10px;
-      bottom: 74px;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      align-items: center;
-    }
-    .rail-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      cursor: pointer;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .rail-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(15,15,24,0.65);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255,255,255,0.16);
-    }
-    .rail-btn.liked .rail-icon { color: var(--crimson); border-color: var(--crimson); }
-    .rail-btn.saved .rail-icon { color: var(--gold); border-color: var(--gold); }
-
-    .player-bottom {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 10px 14px 12px;
-      background: linear-gradient(0deg, rgba(0,0,0,0.92), transparent);
-      z-index: 11;
-    }
-    .scrub-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .scrub-time { font-size: 10px; font-weight: 700; color: #ddd; width: 32px; }
-    .scrub-bar { flex: 1; height: 18px; display: flex; align-items: center; cursor: pointer; }
-    .scrub-track { width: 100%; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.28); overflow: hidden; }
-    .scrub-fill { height: 100%; background: var(--crimson); width: 0%; }
-    .mini-pill {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.16);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    #pause-indicator {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 64px; height: 64px;
-      border-radius: 50%;
-      background: rgba(0,0,0,0.65);
-      border: 1px solid rgba(255,255,255,0.25);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 8;
-    }
-
-    /* Mode Hapus Tampilan (Clean Mode) */
-    #player-stage.clean-ui .player-top,
-    #player-stage.clean-ui .action-rail,
-    #player-stage.clean-ui .player-bottom {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-    .player-top, .action-rail, .player-bottom {
-      transition: opacity 0.22s ease;
-    }
-    #restore-ui-pill {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 16;
-      display: none;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    #player-stage.clean-ui #restore-ui-pill {
+    .pill-dark {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
     }
 
-    /* Split Screen VIP & Pengaturan Pemutar (foto 499631.jpg) */
-    #player-stage.split-mode {
+    .player-top-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 6;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 84px;
       display: flex;
       flex-direction: column;
-      background: #0b0b10;
+      align-items: center;
+      gap: 14px;
+      z-index: 6;
+      transition: opacity 0.2s ease;
     }
-    #player-stage.split-mode #player-canvas {
-      height: 40%;
-      flex: 0 0 40%;
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
     }
-    #player-stage.split-mode .action-rail,
-    #player-stage.split-mode .player-bottom,
-    #player-stage.split-mode .subtitle-box {
-      opacity: 0;
-      pointer-events: none;
-    }
-    #split-settings-panel {
-      display: none;
-      flex: 1;
-      background: #14141d;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      overflow-y: auto;
-      padding: 12px 18px 20px;
-      z-index: 20;
-    }
-    #player-stage.split-mode #split-settings-panel {
-      display: block;
-      animation: fadeIn 0.22s ease;
-    }
-    .split-head {
+
+    .action-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      justify-content: center;
+      font-size: 19px;
+      backdrop-filter: blur(6px);
+    }
+
+    .action-btn.active .action-circle {
+      background: rgba(255, 45, 85, 0.85);
+      border-color: var(--primary);
+    }
+
+    .player-bottom-overlay {
+      position: absolute;
+      left: 12px;
+      right: 70px;
+      bottom: 20px;
+      z-index: 6;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .player-drama-title {
+      font-size: 15px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
       margin-bottom: 4px;
     }
 
-    /* Bottom Sheet Aksi Cepat 3 Detik (bergaya video_1.mp4) */
-    .v1-sheet {
-      width: 100%;
-      background: #f8fafc;
-      color: #0f172a;
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      padding: 10px 16px calc(18px + var(--safe-bottom));
-      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.72);
-      transform: translateY(100%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .backdrop.active .v1-sheet { transform: translateY(0); }
-    .v1-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: #cbd5e1;
-      margin: 2px auto 12px;
-    }
-    .v1-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 13px 12px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-    .v1-row:active { background: #f1f5f9; }
-    .v1-row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .v1-speed-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .v1-pill {
-      border: 1px solid #cbd5e1;
-      background: #f1f5f9;
-      color: #334155;
-      border-radius: 9px;
-      padding: 5px 9px;
+    .player-drama-sub {
       font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .v1-pill.active {
-      background: #ff2e63;
-      border-color: #ff2e63;
-      color: #fff;
+      color: #e2e8f0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      margin-bottom: 10px;
     }
 
-    /* Mini Floating PiP Simulasi */
-    #pip-mini {
-      position: absolute;
-      right: 12px;
-      bottom: calc(74px + var(--safe-bottom));
-      width: 112px;
-      height: 162px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 2px solid var(--crimson);
-      background: #0b0b10;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
-      z-index: 60;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8px;
-      cursor: pointer;
-    }
-    #pip-mini.active { display: flex; }
-
-    /* Bottom Sheet Pengaturan Pemutar (foto 499631.jpg) */
-    .quick-sheet {
+    .progress-track {
       width: 100%;
-      background: #14141d;
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.85);
-      overflow: hidden;
-      transform: translateY(100%);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .backdrop.active .quick-sheet {
-      transform: translateY(0);
-    }
-    .sheet-handle {
-      width: 38px;
       height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.24);
-      margin: 10px auto 2px;
-    }
-    .quick-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 15px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .quick-row:last-child {
-      border-bottom: none;
-      padding-bottom: 6px;
-    }
-    .quick-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #f8fafc;
-      line-height: 1.25;
-    }
-    .quick-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 3px;
-    }
-    .quick-toggle {
-      width: 52px;
-      height: 30px;
+      background: rgba(255, 255, 255, 0.25);
       border-radius: 999px;
-      background: #333346;
-      position: relative;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.2s ease;
-    }
-    .quick-toggle::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-      transition: transform 0.2s ease;
-    }
-    .quick-toggle.on {
-      background: #ff2e63;
-    }
-    .quick-toggle.on::after {
-      transform: translateX(22px);
-    }
-    .quick-select {
-      background: #232332;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-
-    #lock-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(11,11,16,0.88);
-      backdrop-filter: blur(16px);
-      z-index: 15;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 26px;
-      text-align: center;
-    }
-    #lock-overlay.active { display: flex; }
-
-    .heart-burst {
-      position: absolute;
-      pointer-events: none;
-      z-index: 13;
-      color: var(--crimson);
-      animation: floatHeart 0.78s ease-out forwards;
-    }
-    @keyframes floatHeart {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
-      50% { opacity: 1; transform: translate(-50%, -110%) scale(1.3); }
-      100% { opacity: 0; transform: translate(-50%, -170%) scale(1.5); }
-    }
-
-    /* =========================================================
-       DRAWERS, MODALS, ADS & TOAST
-    ========================================================= */
-    .backdrop {
-      position: absolute;
-      inset: 0;
-      background: rgba(0,0,0,0.68);
-      z-index: 80;
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-    }
-    .backdrop.center { align-items: center; padding: 20px; }
-    .backdrop.active { display: flex; }
-    .drawer {
-      width: 100%;
-      max-height: 75%;
-      background: var(--surface);
-      border-top-left-radius: 22px;
-      border-top-right-radius: 22px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
     }
-    .modal-box {
-      width: 100%;
-      max-width: 350px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-    }
-    .drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .drawer-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
 
-    .ep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ep-tile {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 6px;
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+    }
+
+    /* Subtitle Box */
+    .subtitle-box {
+      position: absolute;
+      left: 18px;
+      right: 74px;
+      bottom: 108px;
       text-align: center;
-      cursor: pointer;
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
-    .ep-tile.active { border-color: var(--crimson); background: rgba(255,46,99,0.14); }
 
-    .avatar-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
-    .av-opt { border-radius: 50%; overflow: hidden; border: 2px solid var(--border); aspect-ratio: 1 / 1; cursor: pointer; }
-    .av-opt.selected { border-color: var(--crimson); box-shadow: 0 0 0 2px var(--crimson-glow); }
-
-    .text-input {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .subtitle-pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.7);
       color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 6px 12px;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+
+    /* Clean UI Mode */
+    .restore-ui-btn {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 12;
+    }
+
+    .player-stage.clean-ui .player-top-overlay,
+    .player-stage.clean-ui .player-actions,
+    .player-stage.clean-ui .player-bottom-overlay,
+    .player-stage.clean-ui .subtitle-box {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-stage.clean-ui .restore-ui-btn {
+      display: inline-flex;
+    }
+
+    /* YouTube Shorts / Reels Hold 2x Overlay */
+    .speed2x-badge {
+      display: none;
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.76);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
       font-size: 13px;
-      outline: none;
-      user-select: text;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      z-index: 11;
+      pointer-events: none;
     }
 
-    .comment-item { display: flex; gap: 10px; margin-bottom: 12px; }
-    .comment-av {
-      width: 30px; height: 30px; border-radius: 50%;
-      background: var(--surface-3);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; flex-shrink: 0;
-    }
-    .comment-input-row {
-      display: flex; gap: 8px;
-      padding: 10px 14px calc(12px + var(--safe-bottom));
-      border-top: 1px solid var(--border);
-      background: var(--surface-2);
+    .speed2x-hint {
+      display: none;
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      z-index: 11;
+      pointer-events: none;
     }
 
-    #ad-modal {
+    .player-stage.holding-2x .speed2x-badge,
+    .player-stage.locked-2x .speed2x-badge,
+    .player-stage.holding-2x .speed2x-hint,
+    .player-stage.locked-2x .speed2x-hint {
+      display: block;
+    }
+
+    .player-stage.holding-2x .player-top-overlay,
+    .player-stage.holding-2x .player-actions,
+    .player-stage.holding-2x .player-bottom-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Episode Lock Overlay */
+    .lock-overlay {
+      display: none;
       position: absolute;
       inset: 0;
-      background: #08080e;
-      z-index: 95;
-      display: none;
+      background: rgba(6, 8, 12, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 9;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px;
       text-align: center;
     }
-    #ad-modal.active { display: flex; }
-    #ad-canvas { width: 100%; max-width: 330px; height: 210px; border-radius: 16px; border: 1px solid var(--gold); margin-bottom: 16px; }
-    .ad-track { width: 100%; max-width: 330px; height: 6px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin: 12px 0; }
-    .ad-fill { height: 100%; background: var(--gold); width: 0%; }
 
-    #toast {
+    .lock-overlay.show {
+      display: flex;
+    }
+
+    .lock-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .lock-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      max-width: 260px;
+      line-height: 1.45;
+    }
+
+    /* Floating Heart */
+    .floating-heart {
       position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-18px);
-      background: rgba(21, 21, 31, 0.96);
-      border: 1px solid rgba(255,255,255,0.16);
-      color: #fff;
-      padding: 8px 15px;
+      font-size: 56px;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+      z-index: 15;
+      animation: popHeart 0.7s ease forwards;
+    }
+
+    @keyframes popHeart {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      30% { opacity: 1; transform: translate(-50%, -65%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95); }
+    }
+
+    /* Panel Cards */
+    .panel-card {
+      margin: 0 16px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .checkin-day {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .checkin-day b {
+      display: block;
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .checkin-day.done {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .list-row b {
+      font-size: 13px;
+      display: block;
+    }
+
+    .list-row small {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Profile Avatar */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--primary);
+      flex: 0 0 60px;
+      cursor: pointer;
+    }
+
+    .vip-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
       border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .vip-badge.active {
+      background: rgba(245, 185, 66, 0.18);
+      color: var(--gold);
+      border-color: rgba(245, 185, 66, 0.45);
+    }
+
+    /* Balance Strip */
+    .balance-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(255, 45, 85, 0.12));
+      border: 1px solid rgba(245, 185, 66, 0.32);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 62px;
+      flex: 0 0 62px;
+      background: rgba(11, 13, 18, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 24px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+
+    .quick-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 12px;
+    }
+
+    .quick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-row:last-child {
+      border-bottom: none;
+    }
+
+    .speed-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .speed-pill {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .speed-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 120;
+      outline: none;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex: 0 0 44px;
+    }
+
+    .switch input {
       opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+      width: 0;
+      height: 0;
     }
-    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  </style>
-</head>
-<body>
-<div id="app-wrapper">
-  <div id="app">
-    <div id="toast"></div>
 
-    <div id="views-container">
-      <!-- 1. BERANDA -->
-      <div id="view-home" class="view active">
-        <div class="top-bar">
-          <div class="brand">
-            <div class="brand-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-            </div>
-            <div>Drama<span class="accent">Kilat</span> <span style="font-size:10px;color:var(--gold);vertical-align:top;">v2</span></div>
-          </div>
-          <div class="coin-pill" onclick="switchTab('profile')">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-            <span id="hdr-coins">100</span>
-          </div>
-        </div>
-
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="home-search" type="text" placeholder="Cari drama, genre, atau kata kunci...">
-        </div>
-
-        <div class="hero-wrap" id="hero-carousel"></div>
-
-        <div class="section-head">
-          <div class="section-title">Katalog Drama Pendek</div>
-          <div class="section-sub" id="home-count">6 Judul</div>
-        </div>
-        <div class="chips" id="home-chips"></div>
-        <div class="drama-grid" id="home-grid"></div>
-      </div>
-
-      <!-- 2. TONTON (PEMUTAR VERTIKAL 9:16) -->
-      <div id="view-watch" class="view full-view">
-        <div id="player-stage">
-          <canvas id="player-canvas"></canvas>
-
-          <div id="pause-indicator">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
-          </div>
-          <button id="restore-ui-pill" onclick="toggleCleanUI()">Tampilkan UI</button>
-
-          <div class="player-top">
-            <div style="flex:1;min-width:0;">
-              <div class="player-title" id="pl-title">Pilih Drama</div>
-              <div class="player-ep-label" id="pl-ep">Episode 1</div>
-            </div>
-            <div class="coin-pill" onclick="switchTab('profile')"><span id="pl-coins">100</span> Koin</div>
-          </div>
-
-          <div class="subtitle-box" id="subtitle-box">
-            <div class="speaker-badge" id="sub-speaker">ARGA:</div><br>
-            <div class="subtitle-text" id="sub-text">...</div>
-          </div>
-
-          <div class="action-rail">
-            <div class="rail-btn" id="btn-like" onclick="toggleLikeCurrent()">
-              <div class="rail-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-              <span id="pl-like-count">0</span>
-            </div>
-            <div class="rail-btn" onclick="openCommentsDrawer()">
-              <div class="rail-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
-              <span id="pl-comment-count">0</span>
-            </div>
-            <div class="rail-btn" id="btn-save" onclick="toggleSaveCurrent()">
-              <div class="rail-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h12v17l-6-4-6 4z"/></svg></div>
-              <span>Simpan</span>
-            </div>
-            <div class="rail-btn" onclick="openEpisodeDrawer()">
-              <div class="rail-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
-              <span>Episode</span>
-            </div>
-            <div class="rail-btn" onclick="toggleMute()">
-              <div class="rail-icon" id="mute-icon"></div>
-              <span id="mute-lbl">Suara</span>
-            </div>
-          </div>
-
-          <div class="player-bottom">
-            <div class="scrub-wrap">
-              <div class="scrub-time" id="pl-cur">0:00</div>
-              <div class="scrub-bar" id="scrub-bar"><div class="scrub-track"><div class="scrub-fill" id="scrub-fill"></div></div></div>
-              <div class="scrub-time" id="pl-dur" style="text-align:right;">0:24</div>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#cbd5e1;">
-              <div style="display:flex;gap:6px;">
-                <button class="mini-pill" id="btn-speed" onclick="cycleSpeed()">1x</button>
-                <button class="mini-pill" id="btn-sub" onclick="toggleSubtitles()">CC: ON</button>
-                <button class="mini-pill" onclick="toggleSplitSettings()">Pengaturan</button>
-              </div>
-              <span>Tahan 3d menu • Geser ↑↓ ganti ep</span>
-            </div>
-          </div>
-
-          <!-- Split Screen Panel VIP & Pengaturan Pemutar (sesuai foto 499631.jpg) -->
-          <div id="split-settings-panel">
-            <div class="split-head">
-              <span style="font-size:16px;font-weight:800;color:#f8fafc;">VIP &amp; Pengaturan Pemutar</span>
-              <button class="mini-pill" onclick="toggleSplitSettings(false)">Tutup</button>
-            </div>
-            <div class="quick-row">
-              <div>
-                <div class="quick-title">Mode VIP Simulasi</div>
-                <div class="quick-sub">Buka semua episode otomatis</div>
-              </div>
-              <div class="quick-toggle" id="qtog-vip" onclick="toggleVIP()"></div>
-            </div>
-            <div class="quick-row">
-              <div>
-                <div class="quick-title">Auto-Next Episode</div>
-                <div class="quick-sub">Putar episode berikutnya otomatis</div>
-              </div>
-              <div class="quick-toggle" id="qtog-autonext" onclick="toggleSetting('autoNext')"></div>
-            </div>
-            <div class="quick-row">
-              <div>
-                <div class="quick-title">Efek Suara (Audio)</div>
-                <div class="quick-sub">Musik &amp; efek prosedural Web Audio</div>
-              </div>
-              <div class="quick-toggle" id="qtog-audio" onclick="toggleSetting('audio')"></div>
-            </div>
-            <div class="quick-row">
-              <div>
-                <div class="quick-title">Subtitle Default</div>
-                <div class="quick-sub">Tampilkan dialog di layar pemutar</div>
-              </div>
-              <div class="quick-toggle" id="qtog-subs" onclick="toggleSetting('showSubs')"></div>
-            </div>
-            <div class="quick-row">
-              <div>
-                <div class="quick-title">Kecepatan Putar Default</div>
-              </div>
-              <select class="quick-select" id="qsel-speed" onchange="setDefaultSpeed(this.value)">
-                <option value="0.5">0.5x</option>
-                <option value="1">1x</option>
-                <option value="1.5">1.5x</option>
-                <option value="2">2x</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="lock-overlay">
-            <div style="width:60px;height:60px;border-radius:50%;background:rgba(245,158,11,0.16);border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:12px;">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-            </div>
-            <div style="font-size:18px;font-weight:800;margin-bottom:6px;" id="lock-title">Episode Terkunci</div>
-            <div style="font-size:12px;color:var(--text-muted);margin-bottom:18px;">Buka dengan 30 Koin, tonton iklan 5 detik, atau aktifkan VIP di Profil.</div>
-            <div style="display:flex;flex-direction:column;gap:9px;width:100%;max-width:260px;">
-              <button class="btn btn-gold" onclick="unlockWithCoins()">Buka dgn 30 Koin</button>
-              <button class="btn btn-primary" onclick="unlockWithAd()">Tonton Iklan (5d)</button>
-              <button class="btn btn-ghost" onclick="switchTab('profile')">Ke Profil & VIP</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. DAFTAR -->
-      <div id="view-list" class="view">
-        <div class="top-bar">
-          <div class="brand" style="font-size:17px;">Daftar & Riwayat</div>
-        </div>
-        <div class="sub-tabs">
-          <div class="sub-tab active" data-sub="saved" onclick="setListTab('saved')">Bookmark</div>
-          <div class="sub-tab" data-sub="history" onclick="setListTab('history')">Riwayat Tontonan</div>
-        </div>
-        <div id="list-content"></div>
-      </div>
-
-      <!-- 4. PROFIL & BONUS (TAMPILAN AWAL v2) -->
-      <div id="view-profile" class="view">
-        <div class="top-bar">
-          <div class="brand" style="font-size:17px;">Profil & Bonus</div>
-          <span class="badge gold" id="prof-badge">MEMBER</span>
-        </div>
-
-        <div class="profile-head">
-          <div class="avatar-box" id="prof-avatar-svg"></div>
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="prof-name">PenontonKilat</div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Saldo: <b style="color:var(--gold);" id="prof-coins">100</b> Koin • Kupon: <b id="prof-coupons">1</b></div>
-          </div>
-          <button class="btn btn-ghost btn-sm" onclick="openEditProfileModal()">Edit</button>
-        </div>
-
-        <!-- Statistik -->
-        <div class="stats-grid">
-          <div class="stat-box"><div class="stat-val" id="st-watched">0</div><div class="stat-lbl">Episode Ditonton</div></div>
-          <div class="stat-box"><div class="stat-val" id="st-saved">0</div><div class="stat-lbl">Drama Disimpan</div></div>
-          <div class="stat-box"><div class="stat-val" id="st-likes">0</div><div class="stat-lbl">Like Diberikan</div></div>
-          <div class="stat-box"><div class="stat-val" id="st-comments">0</div><div class="stat-lbl">Komentar Dikirim</div></div>
-        </div>
-
-        <!-- Check-in Harian 7 Hari -->
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <div class="card-title">Check-in Harian 7 Hari</div>
-              <div class="card-sub">Streak: <b id="prof-streak">0</b> hari • Bonus hari ke-7: +100 Koin</div>
-            </div>
-          </div>
-          <div class="streak-grid" id="streak-grid"></div>
-          <button class="btn btn-gold" style="width:100%;" id="btn-claim-checkin" onclick="claimCheckin()">Klaim Harian</button>
-        </div>
-
-        <!-- Iklan & Kupon -->
-        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div>
-            <div class="card-title">Iklan Simulasi (+25 Koin)</div>
-            <div class="card-sub">Kuota hari ini: <b id="ad-quota-txt">5/5</b></div>
-          </div>
-          <button class="btn btn-primary btn-sm" id="btn-watch-ad" onclick="watchRewardAd()">Tonton</button>
-        </div>
-
-        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div>
-            <div class="card-title">Tukar 40 Koin → 1 Kupon</div>
-            <div class="card-sub">Buka episode terkunci tanpa iklan</div>
-          </div>
-          <button class="btn btn-ghost btn-sm" onclick="exchangeCoupon()">Tukar</button>
-        </div>
-
-        <!-- VIP & Pengaturan -->
-        <div class="card">
-          <div class="card-title" style="margin-bottom:4px;">VIP & Pengaturan Pemutar</div>
-          <div class="menu-row">
-            <div><div style="font-size:13px;font-weight:700;">Mode VIP Simulasi</div><div style="font-size:11px;color:var(--text-muted);">Buka semua episode otomatis</div></div>
-            <div class="toggle gold" id="tog-vip" onclick="toggleVIP()"></div>
-          </div>
-          <div class="menu-row">
-            <div><div style="font-size:13px;font-weight:700;">Auto-Next Episode</div><div style="font-size:11px;color:var(--text-muted);">Putar episode berikutnya otomatis</div></div>
-            <div class="toggle" id="tog-autonext" onclick="toggleSetting('autoNext')"></div>
-          </div>
-          <div class="menu-row">
-            <div><div style="font-size:13px;font-weight:700;">Efek Suara (Audio)</div><div style="font-size:11px;color:var(--text-muted);">Musik & efek prosedural Web Audio</div></div>
-            <div class="toggle" id="tog-audio" onclick="toggleSetting('audio')"></div>
-          </div>
-          <div class="menu-row">
-            <div><div style="font-size:13px;font-weight:700;">Subtitle Default</div><div style="font-size:11px;color:var(--text-muted);">Tampilkan dialog di layar pemutar</div></div>
-            <div class="toggle" id="tog-subs" onclick="toggleSetting('showSubs')"></div>
-          </div>
-          <div class="menu-row">
-            <div><div style="font-size:13px;font-weight:700;">Kecepatan Putar Default</div></div>
-            <select id="sel-speed" onchange="setDefaultSpeed(this.value)" style="background:var(--surface-2);color:#fff;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;">
-              <option value="0.75">0.75x</option>
-              <option value="1">1x</option>
-              <option value="1.25">1.25x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
-          </div>
-          <div class="menu-row">
-            <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="confirmAction('Reset Riwayat', 'Hapus seluruh riwayat tontonan?', resetHistory)">Reset Riwayat</button>
-            <button class="btn btn-danger btn-sm" style="flex:1;" onclick="confirmAction('Reset Semua Data', 'Kembalikan koin, riwayat, bookmark & profil ke awal?', resetAllData)">Reset Data</button>
-          </div>
-        </div>
-
-        <!-- Riwayat Mutasi Koin -->
-        <div class="card">
-          <div class="card-title" style="margin-bottom:6px;">Riwayat Koin</div>
-          <div id="coin-log-list"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM NAV (4 TAB AWAL) -->
-    <nav id="bottom-nav">
-      <div class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Beranda</span>
-      </div>
-      <div class="nav-btn" data-tab="watch" onclick="switchTab('watch')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>
-        <span>Tonton</span>
-      </div>
-      <div class="nav-btn" data-tab="list" onclick="switchTab('list')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v17l-6-4-6 4z"/></svg>
-        <span>Daftar</span>
-      </div>
-      <div class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
-        <div class="nav-dot" id="reward-dot"></div>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-        <span>Profil</span>
-      </div>
-    </nav>
-
-    <!-- EPISODE DRAWER -->
-    <div class="backdrop" id="ep-drawer" onclick="if(event.target===this)this.classList.remove('active')">
-      <div class="drawer">
-        <div class="drawer-head">
-          <span id="ep-drawer-title">Daftar Episode</span>
-          <button class="mini-pill" onclick="document.getElementById('ep-drawer').classList.remove('active')">Tutup</button>
-        </div>
-        <div class="drawer-body"><div class="ep-grid" id="ep-grid"></div></div>
-      </div>
-    </div>
-
-    <!-- COMMENTS DRAWER -->
-    <div class="backdrop" id="comments-drawer" onclick="if(event.target===this)this.classList.remove('active')">
-      <div class="drawer">
-        <div class="drawer-head">
-          <span id="comments-drawer-title">Komentar</span>
-          <button class="mini-pill" onclick="document.getElementById('comments-drawer').classList.remove('active')">Tutup</button>
-        </div>
-        <div class="drawer-body" id="comments-list"></div>
-        <div class="comment-input-row">
-          <input class="text-input" id="comment-input" placeholder="Tulis komentar..." onkeydown="if(event.key==='Enter')postComment()">
-          <button class="btn btn-primary btn-sm" onclick="postComment()">Kirim</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM SHEET AKSI CEPAT 3 DETIK (bergaya video_1.mp4) -->
-    <div class="backdrop" id="v1-sheet-drawer" onclick="if(event.target===this)closeV1Sheet()">
-      <div class="v1-sheet">
-        <div class="v1-handle"></div>
-        <div class="v1-row" style="cursor:default;">
-          <div class="v1-row-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            <span>Kecepatan</span>
-          </div>
-          <div class="v1-speed-pills" id="v1-speed-pills">
-            <button class="v1-pill" data-speed="0.5" onclick="setDefaultSpeed(0.5)">0.5x</button>
-            <button class="v1-pill" data-speed="1" onclick="setDefaultSpeed(1)">1.0x</button>
-            <button class="v1-pill" data-speed="1.5" onclick="setDefaultSpeed(1.5)">1.5x</button>
-            <button class="v1-pill" data-speed="2" onclick="setDefaultSpeed(2)">2.0x</button>
-          </div>
-        </div>
-        <div class="v1-row" onclick="toggleCleanUI();closeV1Sheet();">
-          <div class="v1-row-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
-            <span id="v1-clean-lbl">Hapus tampilan</span>
-          </div>
-          <span style="font-size:12px;color:#64748b;" id="v1-clean-state">OFF</span>
-        </div>
-        <div class="v1-row" onclick="simulateDownloadEpisode();closeV1Sheet();">
-          <div class="v1-row-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Unduh episode</span>
-          </div>
-        </div>
-        <div class="v1-row" onclick="toggleSubtitles();syncQuickSettingsUI();">
-          <div class="v1-row-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19l5-14 5 14M6 14h6M16 11h4M18 9v8"/></svg>
-            <span>Subtitel dan terjemahan</span>
-          </div>
-          <span style="font-size:12px;color:#ff2e63;" id="v1-sub-state">ON</span>
-        </div>
-        <div class="v1-row" onclick="toggleMiniPiP();closeV1Sheet();">
-          <div class="v1-row-left">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="11" width="8" height="6" rx="1"/></svg>
-            <span>Gambar-dalam-Gambar</span>
-          </div>
-        </div>
-        <div class="v1-row" onclick="reportEpisode();closeV1Sheet();" style="margin-bottom:0;">
-          <div class="v1-row-left" style="color:#e11d48;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-            <span>Laporkan</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- MINI FLOATING PIP SIMULASI -->
-    <div id="pip-mini" onclick="toggleMiniPiP(false);switchTab('watch');">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:9px;font-weight:800;color:var(--gold);background:rgba(0,0,0,0.65);padding:2px 5px;border-radius:4px;">PiP</span>
-        <button onclick="event.stopPropagation();toggleMiniPiP(false);" style="border:none;background:rgba(0,0,0,0.7);color:#fff;width:18px;height:18px;border-radius:50%;font-size:11px;cursor:pointer;">×</button>
-      </div>
-      <div>
-        <div id="pip-title" style="font-size:10px;font-weight:800;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">DramaKilat</div>
-        <div id="pip-ep" style="font-size:9px;color:var(--gold);margin-top:2px;">Eps 1</div>
-      </div>
-    </div>
-
-    <!-- EDIT PROFILE MODAL -->
-    <div class="backdrop center" id="edit-profile-modal" onclick="if(event.target===this)this.classList.remove('active')">
-      <div class="modal-box">
-        <div style="font-size:15px;font-weight:800;margin-bottom:10px;">Edit Profil</div>
-        <div style="font-size:11px;color:var(--text-muted);">Pilih Avatar SVG</div>
-        <div class="avatar-picker" id="avatar-picker"></div>
-        <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">Nama Pengguna</div>
-        <input class="text-input" id="edit-name-input" maxlength="18" placeholder="Nama kamu">
-        <div style="display:flex;gap:8px;margin-top:14px;">
-          <button class="btn btn-ghost" style="flex:1;" onclick="document.getElementById('edit-profile-modal').classList.remove('active')">Batal</button>
-          <button class="btn btn-primary" style="flex:1;" onclick="saveProfileEdit()">Simpan</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- CUSTOM CONFIRM MODAL -->
-    <div class="backdrop center" id="confirm-modal" onclick="if(event.target===this)this.classList.remove('active')">
-      <div class="modal-box">
-        <div style="font-size:15px;font-weight:800;margin-bottom:6px;" id="confirm-title">Konfirmasi</div>
-        <div style="font-size:12px;color:var(--text-muted);line-height:1.45;margin-bottom:16px;" id="confirm-msg">Yakin?</div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-ghost" style="flex:1;" onclick="document.getElementById('confirm-modal').classList.remove('active')">Batal</button>
-          <button class="btn btn-danger" style="flex:1;" id="confirm-ok-btn">Ya, Lanjutkan</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- SIMULATED AD MODAL -->
-    <div id="ad-modal">
-      <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;">IKLAN SIMULASI • DRAMAKILAT v2</div>
-      <canvas id="ad-canvas" width="330" height="210"></canvas>
-      <div style="font-size:16px;font-weight:800;" id="ad-title">Menyiapkan Hadiah...</div>
-      <div class="ad-track"><div class="ad-fill" id="ad-fill"></div></div>
-      <div style="font-size:12px;color:var(--gold);font-weight:700;" id="ad-countdown">5 detik tersisa</div>
-    </div>
-  </div>
-</div>
-
-<script>
-/* =========================================================
-   KATALOG 6 DRAMA PENDEK ORISINAL INDONESIA
-========================================================= */
-const DRAMAS = [
-  {
-    id: 'ceo-hujan',
-    title: 'Menikah dengan CEO di Malam Hujan',
-    genre: 'CEO',
-    tag: 'Trending #1',
-    goldTag: true,
-    views: '16.4M',
-    episodesCount: 6,
-    palette: ['#0a0c14', '#1d1f33', '#f59e0b', '#ff2e63'],
-    theme: 'ceo',
-    baseLikes: 142300,
-    scripts: [
-      [['ALVINO', 'Tanda tangani kontrak ini. Mulai malam ini kau istri sahku.'], ['LARAS', 'Tuan, aku hanya butuh biaya untuk operasi ayahku.'], ['ALVINO', 'Semua sudah kulunasi. Jangan pernah lari dari rumah ini.'], ['LARAS', 'Kenapa tatapannya terasa begitu hangat sekaligus menakutkan?']],
-      [['LARAS', 'Siapa wanita di lukisan ruang kerjamu itu?'], ['ALVINO', 'Seseorang dari masa lalu yang tak perlu dibahas lagi.'], ['SEKRETARIS', 'Pak! Dewan direksi menuntut pembatalan proyek pelabuhan!'], ['ALVINO', 'Siapkan mobil. Aku akan bicara langsung dengan mereka.']],
-      [['ALVINO', 'Kau nekat keluar saat badai demi mengantarkan berkas ini?'], ['LARAS', 'Aku cuma tidak mau melihatmu dikhianati mereka.'], ['ALVINO', 'Jangan buat aku jatuh cinta lebih dalam, Laras.'], ['LARAS', 'Mungkin... kita sudah terlambat untuk mundur.']],
-      [['DEVAN', 'Ceraikan Alvino, dan perusahaan ayahmu akan kukembalikan.'], ['ALVINO', 'Berani menyentuh istriku, seluruh asetmu habis malam ini.'], ['LARAS', 'Alvino! Kau datang tepat waktu!'], ['ALVINO', 'Aku berjanji akan selalu berada di sampingmu.']],
-      [['LARAS', 'Kenapa semua saham atas namaku sekarang?'], ['ALVINO', 'Kontrak kita kurobek. Aku ingin pernikahan sungguhan.'], ['LARAS', 'Kau benar-benar nekat!'], ['ALVINO', 'Menikahimu adalah keputusan terbaik dalam hidupku.']],
-      [['ALVINO', 'Masih menyesal bertemu denganku di malam hujan itu?'], ['LARAS', 'Tidak pernah. Kau rumahku sekarang.'], ['NARATOR', 'TAMAT • Terima kasih telah menonton!']]
-    ]
-  },
-  {
-    id: 'balas-dendam',
-    title: 'Dihina Mertua, Pulang Jadi Pemilik Gedung',
-    genre: 'Balas Dendam',
-    tag: 'Viral',
-    goldTag: false,
-    views: '12.9M',
-    episodesCount: 6,
-    palette: ['#180b0e', '#3a151c', '#f59e0b', '#ff4d6d'],
-    theme: 'revenge',
-    baseLikes: 105400,
-    scripts: [
-      [['MERTUA', 'Pakaian lusuhmu memalukan pesta keluarga kami! Keluar!'], ['BIMA', 'Ingat hari ini. Kalian akan menyesali setiap kata itu.'], ['ISTRI', 'Maafkan aku, Bima... aku tidak berdaya.'], ['BIMA', 'Simpan cincin ini. Aku pergi.']],
-      [['ASISTEN', 'Pak Bima, akuisisi Menara Wijaya resmi selesai 100%.'], ['BIMA', 'Bagus. Kirimkan undangan VIP untuk seluruh keluarga Wijaya.'], ['DIREKTUR', 'Siapa konglomerat misterius yang membeli saham kita?'], ['BIMA', 'Malam ini mereka akan melihat wajah aslinya.']],
-      [['MERTUA', 'Satpam! Usir pria itu dari ruang ballroom utama!'], ['SATPAM', 'Maaf Bu, beliau adalah pemilik baru gedung ini!'], ['BIMA', 'Halo lagi, Bu. Apakah jas ini masih kurang layak?'], ['MERTUA', 'Tidak mungkin... ini pasti mimpi!']],
-      [['ISTRI', 'Bima, bisakah kita mengulang semuanya dari awal?'], ['BIMA', 'Pintu maafku sudah tertutup sejak malam aku diusir.'], ['MERTUA', 'Tolong jangan ambil alih perusahaan kami!'], ['BIMA', 'Tanda tangani surat serah terima sekarang.']],
-      [['ASISTEN', 'Saham grup naik tiga kali lipat pagi ini, Pak!'], ['BIMA', 'Saatnya meninggalkan masa lalu dan melangkah maju.'], ['MAYA', 'Selamat atas kemenangan Anda, Pak Bima.'], ['BIMA', 'Terima kasih sudah selalu percaya padaku.']],
-      [['BIMA', 'Harga diri tak pernah bisa dibeli dengan kesombongan.'], ['MAYA', 'Mari mulai babak baru bersama.'], ['NARATOR', 'TAMAT • Nantikan musim berikutnya!']]
-    ]
-  },
-  {
-    id: 'misteri-13',
-    title: 'Shift Malam di Lantai 13',
-    genre: 'Misteri',
-    tag: 'Tegang',
-    goldTag: false,
-    views: '9.8M',
-    episodesCount: 6,
-    palette: ['#070709', '#22090c', '#ff2e63', '#64748b'],
-    theme: 'mystery',
-    baseLikes: 88100,
-    scripts: [
-      [['DINA', 'Mas, gedung ini memang cuma sampai lantai 12 kan?'], ['SATPAM', 'Kalau tombol 13 menyala merah, jangan pernah keluar lift.'], ['DINA', 'Hah? Liftnya berhenti sendiri... pintunya terbuka!'], ['SUARA', 'Selamat datang di shift malam terakhir...']],
-      [['DINA', 'Kenapa semua jam dinding berhenti di pukul 02.00?'], ['BAYANGAN', 'Kau terlambat lima menit, Dina...'], ['DINA', 'Siapa di sana?! Lampu koridor mati semua!'], ['SATPAM', 'Turun lewat tangga darurat sekarang juga!']],
-      [['REZA', 'Tiga tahun lalu ada arsip rahasia yang disembunyikan di sini.'], ['DINA', 'Aku menemukan kartu akses milik manajer lama!'], ['SUARA', 'Kembalikan berkas itu...'], ['REZA', 'Lari! Pintu darurat hampir terkunci!']],
-      [['DINA', 'Ternyata lantai 13 dipakai untuk menyembunyikan bukti lama!'], ['SATPAM', 'Maafkan aku, Dina. Rahasia ini tak boleh bocor.'], ['REZA', 'Dina, berkasnya sudah berhasil kuunggah ke cloud!'], ['DINA', 'Waktumu sudah habis, Pak!']],
-      [['REZA', 'Sirine polisi sudah terdengar di halaman bawah!'], ['DINA', 'Akhirnya semua ini berakhir malam ini.'], ['NARATOR', 'TAMAT • Berani nonton ulang saat lampu mati?']]
-    ]
-  },
-  {
-    id: 'romansa-kopi',
-    title: 'Nikah Pura-Pura Sama Mantan Terindah',
-    genre: 'Romansa',
-    tag: 'Baper',
-    goldTag: true,
-    views: '8.9M',
-    episodesCount: 5,
-    palette: ['#1a0f18', '#422038', '#f59e0b', '#ff85a2'],
-    theme: 'romance',
-    baseLikes: 79400,
-    scripts: [
-      [['KIRA', 'Tunggu... kenapa KAMU yang datang dari aplikasi sewa pacar?'], ['DAMAR', 'Halo mantan. Masih suka pesan kopi tanpa gula?'], ['KIRA', 'Aku harus batalkan pesanan ini sekarang!'], ['DAMAR', 'Terlambat. Ibumu sudah melambai ke arah kita.']],
-      [['IBU', 'Wah, akhirnya Kira bawa calon yang tampan!'], ['DAMAR', 'Saya sudah lama sekali mengagumi putri Ibu.'], ['KIRA', 'Berhenti akting berlebihan, Damar...'], ['DAMAR', 'Siapa bilang aku sedang akting?']],
-      [['KIRA', 'Kenapa dulu kamu menghilang tanpa pamit?'], ['DAMAR', 'Aku takut gagal membahagiakanmu saat itu.'], ['KIRA', 'Bodoh. Aku hanya ingin kejujuranmu.'], ['DAMAR', 'Beri aku kesempatan kedua malam ini.']],
-      [['DAMAR', 'Angin rooftop di sini sama persis seperti dulu ya.'], ['KIRA', 'Iya... dan detak jantungku juga masih sama.'], ['DAMAR', 'Mau berhenti pura-pura dan menikah beneran?'], ['KIRA', 'Tentu saja mau, dasar mantan!']],
-      [['IBU', 'Bulan depan benar-benar jadi resepsinya?'], ['DAMAR', 'Tidak pakai kontrak lagi, Bu. Seumur hidup.'], ['NARATOR', 'TAMAT • Semoga bikin senyum sendiri!']]
-    ]
-  },
-  {
-    id: 'keluarga-warkop',
-    title: 'Menantu Sewaan dari Warkop',
-    genre: 'Keluarga/Komedi',
-    tag: 'Receh',
-    goldTag: true,
-    views: '7.6M',
-    episodesCount: 5,
-    palette: ['#1a130b', '#382412', '#f59e0b', '#10b981'],
-    theme: 'comedy',
-    baseLikes: 71900,
-    scripts: [
-      [['SARI', 'Pesan pacar sewaan paket hemat, semoga nggak mengecewakan.'], ['BAGAS', 'Permisi Kak, driver cinta sudah tiba di depan kosan!'], ['SARI', 'Lho kok masih pakai celemek warkop?!'], ['BAGAS', 'Sambil nunggu orderan saya nyambi goreng bakwan Kak!']],
-      [['IBU', 'Wah calon mantu Ibu jago masak juga ya!'], ['BAGAS', 'Silakan dicoba tahu isinya Bu, resep rahasia RT sebelah.'], ['SARI', 'Bagas, jangan kelewat akrab dong!'], ['IBU', 'Ibu langsung kasih restu hari ini juga!']],
-      [['SARI', 'Waktumu sudah habis, ini bayarannya ya.'], ['BAGAS', 'Kembaliannya nanti saja, besok saya anterin bubur ayam.'], ['SARI', 'Nggak usah perpanjang sewa lagi!'], ['BAGAS', 'Tenang Kak, besok gratis karena sudah terlanjur nyaman.']],
-      [['TETANGGA', 'Sari! Pacarmu benerin keran air satu kompleks nih!'], ['SARI', 'Hah?! Bagas kenapa kamu di depan rumah Ibu?'], ['BAGAS', 'Sekalian latihan jadi menantu idaman, Kak.'], ['SARI', 'Duh, lama-lama aku luluh juga...']],
-      [['BAGAS', 'Jadi sekarang status saya sewaan atau tetap?'], ['SARI', 'Tetap deh... asalkan jatah gorengan seumur hidup!'], ['NARATOR', 'TAMAT • Jangan lupa tertawa hari ini!']]
-    ]
-  },
-  {
-    id: 'warisan-badai',
-    title: 'Surat Wasiat di Tengah Badai',
-    genre: 'Balas Dendam',
-    tag: 'Plot Twist',
-    goldTag: false,
-    views: '7.2M',
-    episodesCount: 5,
-    palette: ['#091015', '#172a36', '#60a5fa', '#f59e0b'],
-    theme: 'storm',
-    baseLikes: 64800,
-    scripts: [
-      [['NOTARIS', 'Seluruh aset vila diwariskan kepada... Tari.'], ['RUDI', 'Tidak mungkin! Dia hanya anak angkat!'], ['TARI', 'Kebenaran tidak pernah takut pada badai, Paman.'], ['NOTARIS', 'Tunggu... masih ada amplop kedua.']],
-      [['TARI', 'Ini hasil tes DNA dua puluh tahun lalu?!'], ['RUDI', 'Serahkan kertas itu padaku sekarang!'], ['IBU', 'Cukup! Saatnya semua orang tahu kebenarannya.'], ['TARI', 'Jadi selama ini aku bukan anak angkat?']],
-      [['NOTARIS', 'Justru Tari adalah pewaris sah keluarga asli vila ini.'], ['RUDI', 'Polisi tidak boleh mengetahui ini!'], ['TARI', 'Paman sudah terlalu lama mengambil hak orang lain.'], ['PENGAWAL', 'Mobil patroli sudah menunggu di gerbang.']],
-      [['TARI', 'Badainya sudah reda. Keadilan akhirnya menang.'], ['IBU', 'Ayahmu pasti sangat bangga padamu hari ini.'], ['NARATOR', 'TAMAT • Plot twist mana favoritmu?']]
-    ]
-  }
-];
-
-const GENRES = ['Semua', 'Romansa', 'CEO', 'Balas Dendam', 'Misteri', 'Keluarga/Komedi'];
-const CHECKIN_REWARDS = [10, 15, 20, 25, 30, 40, 100];
-const AD_DAILY_LIMIT = 5;
-const EP_DURATION = 24;
-const STORAGE_KEY = 'dramakilat_v2_clean_state';
-
-const AVATAR_SVGS = [
-  `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#2b1220"/><circle cx="30" cy="24" r="11" fill="#ff2e63"/><path d="M12 56c0-11 8-18 18-18s18 7 18 18" fill="#ff2e63"/></svg>`,
-  `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#1f1b0d"/><circle cx="30" cy="24" r="11" fill="#f59e0b"/><path d="M12 56c0-11 8-18 18-18s18 7 18 18" fill="#f59e0b"/></svg>`,
-  `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#0f2321"/><circle cx="30" cy="24" r="11" fill="#10b981"/><path d="M12 56c0-11 8-18 18-18s18 7 18 18" fill="#10b981"/></svg>`,
-  `<svg viewBox="0 0 60 60" width="100%" height="100%"><rect width="60" height="60" fill="#121d33"/><circle cx="30" cy="24" r="11" fill="#60a5fa"/><path d="M12 56c0-11 8-18 18-18s18 7 18 18" fill="#60a5fa"/></svg>`
-];
-
-const DEFAULT_COMMENTS = [
-  { user: 'RinaS_99', text: 'Baru episode 1 aja udah bikin nagih parah!' },
-  { user: 'BudiSantoso', text: 'Auto maraton sampe subuh nih!' },
-  { user: 'NadiaLovers', text: 'Seru banget, nggak sabar episode selanjutnya!' }
-];
-
-/* =========================================================
-   STATE & LOCALSTORAGE
-========================================================= */
-function todayStr() { return new Date().toISOString().slice(0, 10); }
-function nowTimeStr() { return new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
-
-function defaultState() {
-  return {
-    username: 'PenontonKilat',
-    avatarIdx: 0,
-    coins: 100,
-    coupons: 1,
-    vip: false,
-    streak: 0,
-    lastCheckinDate: '',
-    adDate: todayStr(),
-    adCountToday: 0,
-    coinLogs: [{ title: 'Bonus Pengguna Baru', amount: 100, time: 'Hari ini' }],
-    unlocked: {},
-    bookmarks: ['ceo-hujan'],
-    likes: {},
-    comments: {},
-    commentsSentTotal: 0,
-    epsWatchedTotal: 0,
-    history: {},
-    settings: { autoNext: true, audio: true, showSubs: true, speed: 1 }
-  };
-}
-
-let state = loadState();
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    const merged = Object.assign(defaultState(), parsed);
-    merged.settings = Object.assign(defaultState().settings, parsed.settings || {});
-    if (merged.adDate !== todayStr()) {
-      merged.adDate = todayStr();
-      merged.adCountToday = 0;
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b3242;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
     }
-    return merged;
-  } catch {
-    return defaultState();
-  }
-}
 
-function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-}
-
-function addCoinLog(title, amount) {
-  state.coinLogs.unshift({ title, amount, time: `${todayStr()} ${nowTimeStr()}` });
-  if (state.coinLogs.length > 25) state.coinLogs.pop();
-}
-
-/* =========================================================
-   WEB AUDIO API (PROCEDURAL)
-========================================================= */
-let audioCtx = null;
-let bgTimer = null;
-function ensureAudio() {
-  if (!audioCtx) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (AC) audioCtx = new AC();
-  }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-}
-function playTone(freq, dur = 0.14, type = 'sine', vol = 0.07) {
-  if (!state.settings.audio) return;
-  try {
-    ensureAudio();
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + dur);
-  } catch {}
-}
-function sfxCoin() { playTone(987, 0.1, 'triangle', 0.08); setTimeout(() => playTone(1318, 0.2, 'triangle', 0.08), 80); }
-function sfxLike() { playTone(620, 0.09, 'sine', 0.07); setTimeout(() => playTone(920, 0.12, 'sine', 0.06), 55); }
-function startBgAudio(theme) {
-  stopBgAudio();
-  if (!state.settings.audio) return;
-  const chords = {
-    ceo: [110, 130.8, 164.8], revenge: [98, 146.8, 196], mystery: [73.4, 77.8, 110],
-    romance: [220, 277.2, 329.6], comedy: [261.6, 329.6, 392], storm: [82.4, 123.5, 164.8]
-  };
-  const notes = chords[theme] || chords.ceo;
-  let i = 0;
-  bgTimer = setInterval(() => {
-    if (!state.settings.audio || currentTab !== 'watch' || !playerState.playing) return;
-    playTone(notes[i % notes.length], 0.7, theme === 'comedy' ? 'triangle' : 'sine', 0.022);
-    i++;
-  }, 1150);
-}
-function stopBgAudio() { if (bgTimer) { clearInterval(bgTimer); bgTimer = null; } }
-
-/* =========================================================
-   SVG POSTER GENERATOR
-========================================================= */
-function makePosterSVG(drama, compact = false) {
-  const [c1, c2, c3, c4] = drama.palette;
-  const init = drama.title.charAt(0);
-  const motif = {
-    ceo: `<rect x="20" y="65" width="20" height="140" fill="rgba(255,255,255,0.06)"/><rect x="46" y="38" width="24" height="167" fill="rgba(255,255,255,0.09)"/><rect x="104" y="30" width="28" height="175" fill="rgba(255,255,255,0.07)"/><circle cx="112" cy="36" r="14" fill="${c3}" opacity="0.28"/>`,
-    revenge: `<polygon points="75,0 35,200 115,200" fill="${c3}" opacity="0.16"/><rect x="0" y="148" width="150" height="52" fill="${c4}" opacity="0.24"/>`,
-    mystery: `<rect x="45" y="30" width="60" height="140" fill="none" stroke="${c3}" stroke-width="2" opacity="0.65"/><circle cx="75" cy="58" r="22" fill="${c3}" opacity="0.2"/>`,
-    romance: `<circle cx="112" cy="48" r="24" fill="${c4}" opacity="0.3"/><path d="M75 110c-16-14-34 2-12 22l12 11 12-11c22-20 4-36-12-22z" fill="${c4}" opacity="0.45"/>`,
-    comedy: `<circle cx="38" cy="36" r="10" fill="${c3}" opacity="0.8"/><circle cx="112" cy="36" r="10" fill="${c3}" opacity="0.8"/><ellipse cx="75" cy="148" rx="46" ry="18" fill="${c4}" opacity="0.28"/>`,
-    storm: `<polyline points="90,0 65,65 88,65 56,145" fill="none" stroke="${c3}" stroke-width="3" opacity="0.75"/>`
-  }[drama.theme] || '';
-  return `<svg viewBox="0 0 150 200" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;">
-    <defs><linearGradient id="g-${drama.id}-${compact ? 1 : 0}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
-    <rect width="150" height="200" fill="url(#g-${drama.id}-${compact ? 1 : 0})"/>
-    ${motif}
-    <circle cx="75" cy="112" r="24" fill="rgba(0,0,0,0.55)" stroke="${c3}" stroke-width="1.5"/>
-    <path d="M40 200 C40 150, 110 150, 110 200" fill="rgba(0,0,0,0.68)"/>
-    <text x="75" y="120" text-anchor="middle" font-size="22" font-weight="800" fill="${c3}" font-family="sans-serif">${init}</text>
-  </svg>`;
-}
-
-/* =========================================================
-   UI HELPERS & NAVIGATION
-========================================================= */
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-function updateCoinDisplays() {
-  document.getElementById('hdr-coins').textContent = state.coins;
-  document.getElementById('pl-coins').textContent = state.coins;
-  document.getElementById('prof-coins').textContent = state.coins;
-  document.getElementById('reward-dot').classList.toggle('show', state.lastCheckinDate !== todayStr());
-}
-
-function formatTime(sec) {
-  sec = Math.max(0, Math.floor(sec));
-  return `${Math.floor(sec / 60)}:${(sec % 60).toString().padStart(2, '0')}`;
-}
-
-function isEpisodeUnlocked(dramaId, ep) {
-  return ep <= 2 || state.vip || !!state.unlocked[`${dramaId}_${ep}`];
-}
-
-let currentTab = 'home';
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(`view-${tab}`).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-
-  updateCoinDisplays();
-  if (tab === 'home') { stopBgAudio(); renderHome(); }
-  if (tab === 'watch') {
-    if (!playerState.drama) openDramaInPlayer(DRAMAS[0].id, 1);
-    else { resizeCanvas(); playerState.playing = !playerState.locked; startBgAudio(playerState.drama.theme); }
-  } else {
-    stopBgAudio();
-  }
-  if (tab === 'list') renderList();
-  if (tab === 'profile') renderProfile();
-}
-
-/* =========================================================
-   TAB 1: BERANDA
-========================================================= */
-let selectedGenre = 'Semua';
-let heroIdx = 0;
-
-function renderHome() {
-  const hero = document.getElementById('hero-carousel');
-  if (!hero.dataset.init) {
-    hero.innerHTML = DRAMAS.slice(0, 4).map((d, i) => `
-      <div class="hero-slide ${i === 0 ? 'active' : ''}">
-        <div class="hero-art">${makePosterSVG(d)}</div>
-        <div class="hero-gradient"></div>
-        <div class="hero-content">
-          <span class="badge ${d.goldTag ? 'gold' : ''}">${d.tag}</span>
-          <div class="hero-title">${d.title}</div>
-          <div class="hero-meta">${d.genre} • ${d.episodesCount} Episode • ${d.views} Tayangan</div>
-          <button class="btn btn-primary btn-sm" onclick="openDramaInPlayer('${d.id}', 1)">▶ Tonton Sekarang</button>
-        </div>
-      </div>`).join('') + `<div class="hero-dots">${DRAMAS.slice(0, 4).map((_, i) => `<div class="hero-dot ${i === 0 ? 'active' : ''}"></div>`).join('')}</div>`;
-    hero.dataset.init = '1';
-    setInterval(() => {
-      heroIdx = (heroIdx + 1) % 4;
-      hero.querySelectorAll('.hero-slide').forEach((s, i) => s.classList.toggle('active', i === heroIdx));
-      hero.querySelectorAll('.hero-dot').forEach((d, i) => d.classList.toggle('active', i === heroIdx));
-    }, 4000);
-  }
-
-  document.getElementById('home-chips').innerHTML = GENRES.map(g =>
-    `<div class="chip ${selectedGenre === g ? 'active' : ''}" onclick="selectedGenre='${g}';renderHome();">${g}</div>`
-  ).join('');
-
-  const q = (document.getElementById('home-search').value || '').trim().toLowerCase();
-  let list = DRAMAS.filter(d => selectedGenre === 'Semua' || d.genre === selectedGenre);
-  if (q) list = list.filter(d => (d.title + d.genre + d.tag).toLowerCase().includes(q));
-
-  document.getElementById('home-count').textContent = `${list.length} Judul`;
-  document.getElementById('home-grid').innerHTML = list.map(d => `
-    <div class="drama-card" onclick="openDramaInPlayer('${d.id}', 1)">
-      <div class="drama-poster">
-        <span class="badge drama-tag ${d.goldTag ? 'gold' : ''}">${d.tag}</span>
-        <div class="drama-views">${d.views}</div>
-        ${makePosterSVG(d)}
-      </div>
-      <div class="drama-info">
-        <div class="drama-title">${d.title}</div>
-        <div class="drama-meta"><span>${d.genre}</span><span>${d.episodesCount} Eps</span></div>
-      </div>
-    </div>`).join('') || `<div class="empty-state" style="grid-column:1/-1;">Drama tidak ditemukan.</div>`;
-}
-document.getElementById('home-search').addEventListener('input', renderHome);
-
-/* =========================================================
-   TAB 2: TONTON (CANVAS 9:16 PLAYER)
-========================================================= */
-const pCanvas = document.getElementById('player-canvas');
-const pCtx = pCanvas.getContext('2d');
-const pStage = document.getElementById('player-stage');
-let rafId = null;
-let lastFrameTs = 0;
-let particles = [];
-
-const playerState = { drama: null, ep: 1, time: 0, playing: false, locked: false, countedWatch: false };
-
-function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = pStage.clientWidth || 390;
-  const h = pStage.clientHeight || 680;
-  pCanvas.width = w * dpr;
-  pCanvas.height = h * dpr;
-  pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', () => { if (currentTab === 'watch') resizeCanvas(); });
-
-function initParticles() {
-  particles = Array.from({ length: 45 }, () => ({
-    x: Math.random(), y: Math.random(), s: Math.random() * 2.5 + 1, v: Math.random() * 0.35 + 0.12, a: Math.random() * 0.65 + 0.2
-  }));
-}
-
-function openDramaInPlayer(dramaId, ep = 1) {
-  const drama = DRAMAS.find(d => d.id === dramaId);
-  if (!drama) return;
-  playerState.drama = drama;
-  playerState.ep = Math.max(1, Math.min(ep, drama.episodesCount));
-  playerState.time = 0;
-  playerState.countedWatch = false;
-  playerState.locked = !isEpisodeUnlocked(drama.id, playerState.ep);
-  playerState.playing = !playerState.locked;
-
-  if (currentTab !== 'watch') switchTab('watch');
-  resizeCanvas();
-  initParticles();
-
-  document.getElementById('pl-title').textContent = drama.title;
-  document.getElementById('pl-ep').textContent = `Episode ${playerState.ep} / ${drama.episodesCount}`;
-  document.getElementById('pl-dur').textContent = formatTime(EP_DURATION);
-  document.getElementById('lock-overlay').classList.toggle('active', playerState.locked);
-  document.getElementById('lock-title').textContent = `Episode ${playerState.ep} Terkunci`;
-  document.getElementById('pause-indicator').style.display = 'none';
-  document.getElementById('btn-speed').textContent = `${state.settings.speed}x`;
-  document.getElementById('btn-sub').textContent = state.settings.showSubs ? 'CC: ON' : 'CC: OFF';
-
-  updatePlayerRail();
-  updateMuteUI();
-  updateCoinDisplays();
-
-  if (!playerState.locked) {
-    state.history[drama.id] = { ep: playerState.ep, progress: 0, ts: Date.now() };
-    saveState();
-    startBgAudio(drama.theme);
-  } else {
-    stopBgAudio();
-  }
-
-  lastFrameTs = performance.now();
-  if (rafId) cancelAnimationFrame(rafId);
-  rafId = requestAnimationFrame(renderPlayerLoop);
-}
-
-function renderPlayerLoop(now) {
-  const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
-  lastFrameTs = now;
-
-  if (currentTab === 'watch' && playerState.drama) {
-    if (playerState.playing && !playerState.locked) {
-      playerState.time += dt * state.settings.speed;
-      if (!playerState.countedWatch && playerState.time >= 4) {
-        playerState.countedWatch = true;
-        state.epsWatchedTotal += 1;
-        saveState();
-      }
-      if (playerState.time >= EP_DURATION) {
-        playerState.time = 0;
-        if (state.settings.autoNext && playerState.ep < playerState.drama.episodesCount) {
-          openDramaInPlayer(playerState.drama.id, playerState.ep + 1);
-          return;
-        }
-        playerState.playing = false;
-      }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
     }
-    drawScene(now / 1000);
-    updateSubtitleUI();
-  }
-  rafId = requestAnimationFrame(renderPlayerLoop);
-}
 
-function drawScene(t) {
-  const w = pStage.clientWidth || 390;
-  const h = pStage.clientHeight || 680;
-  const d = playerState.drama;
-  const [c1, c2, c3] = d.palette;
-  const g = pCtx.createLinearGradient(0, 0, w * 0.4, h);
-  g.addColorStop(0, c1); g.addColorStop(1, c2);
-  pCtx.fillStyle = g; pCtx.fillRect(0, 0, w, h);
-
-  const rad = pCtx.createRadialGradient(w * (0.5 + Math.sin(t * 0.4) * 0.14), h * 0.34, 20, w * 0.5, h * 0.4, w * 0.85);
-  rad.addColorStop(0, `${c3}44`); rad.addColorStop(1, 'transparent');
-  pCtx.fillStyle = rad; pCtx.fillRect(0, 0, w, h);
-
-  const sway = Math.sin(t * 1.1) * 5;
-  pCtx.fillStyle = 'rgba(5,5,10,0.72)';
-  pCtx.beginPath(); pCtx.arc(w * 0.34 + sway, h * 0.46, 34, 0, Math.PI * 2); pCtx.fill();
-  pCtx.beginPath(); pCtx.ellipse(w * 0.34 + sway, h * 0.72, 68, 138, 0, 0, Math.PI * 2); pCtx.fill();
-  pCtx.beginPath(); pCtx.arc(w * 0.66 - sway, h * 0.44, 36, 0, Math.PI * 2); pCtx.fill();
-  pCtx.beginPath(); pCtx.ellipse(w * 0.66 - sway, h * 0.72, 72, 144, 0, 0, Math.PI * 2); pCtx.fill();
-
-  particles.forEach(p => {
-    p.y = (p.y + p.v * (d.theme === 'ceo' || d.theme === 'storm' ? 0.035 : -0.004) + 1) % 1;
-    pCtx.fillStyle = d.theme === 'romance' ? `rgba(255,133,162,${p.a})` : `rgba(245,158,11,${p.a * 0.6})`;
-    pCtx.beginPath(); pCtx.arc(p.x * w, p.y * h, p.s * 1.3, 0, Math.PI * 2); pCtx.fill();
-  });
-}
-
-function updateSubtitleUI() {
-  document.getElementById('scrub-fill').style.width = `${(playerState.time / EP_DURATION) * 100}%`;
-  document.getElementById('pl-cur').textContent = formatTime(playerState.time);
-  const subBox = document.getElementById('subtitle-box');
-  if (!state.settings.showSubs || playerState.locked) { subBox.style.opacity = '0'; return; }
-  const epScripts = playerState.drama.scripts[(playerState.ep - 1) % playerState.drama.scripts.length];
-  const idx = Math.min(epScripts.length - 1, Math.floor((playerState.time / EP_DURATION) * epScripts.length));
-  document.getElementById('sub-speaker').textContent = `${epScripts[idx][0]}:`;
-  document.getElementById('sub-text').textContent = epScripts[idx][1];
-  subBox.style.opacity = '1';
-}
-
-let lastTap = 0;
-let longPressTimer = null;
-let longPressStartX = 0;
-let longPressStartY = 0;
-let longPressTriggered = false;
-let pointerIsDown = false;
-let wasPlayingBeforeSheet = false;
-let cleanUIMode = false;
-let splitSettingsOpen = false;
-const LONG_PRESS_MS = 3000;
-
-function cancelLongPress() {
-  pointerIsDown = false;
-  clearTimeout(longPressTimer);
-  longPressTimer = null;
-}
-
-function syncQuickSettingsUI() {
-  const qVip = document.getElementById('qtog-vip');
-  const qAuto = document.getElementById('qtog-autonext');
-  const qAudio = document.getElementById('qtog-audio');
-  const qSubs = document.getElementById('qtog-subs');
-  const qSpeed = document.getElementById('qsel-speed');
-  if (qVip) {
-    qVip.classList.toggle('on', state.vip);
-    qAuto.classList.toggle('on', state.settings.autoNext);
-    qAudio.classList.toggle('on', state.settings.audio);
-    qSubs.classList.toggle('on', state.settings.showSubs);
-
-    const speedVal = String(state.settings.speed);
-    if (!Array.from(qSpeed.options).some(o => o.value === speedVal)) {
-      const opt = document.createElement('option');
-      opt.value = speedVal;
-      opt.textContent = `${speedVal}x`;
-      qSpeed.appendChild(opt);
+    .switch input:checked + .slider {
+      background: var(--primary);
     }
-    qSpeed.value = speedVal;
-  }
 
-  document.querySelectorAll('#v1-speed-pills .v1-pill').forEach(btn => {
-    btn.classList.toggle('active', parseFloat(btn.dataset.speed) === state.settings.speed);
-  });
-  const subState = document.getElementById('v1-sub-state');
-  if (subState) subState.textContent = state.settings.showSubs ? 'ON' : 'OFF';
-  const cleanState = document.getElementById('v1-clean-state');
-  const cleanLbl = document.getElementById('v1-clean-lbl');
-  if (cleanState && cleanLbl) {
-    cleanState.textContent = cleanUIMode ? 'ON' : 'OFF';
-    cleanLbl.textContent = cleanUIMode ? 'Tampilkan tampilan' : 'Hapus tampilan';
-  }
-}
-
-function openV1Sheet() {
-  if (!playerState.drama) return;
-  wasPlayingBeforeSheet = playerState.playing;
-  syncQuickSettingsUI();
-  document.getElementById('v1-sheet-drawer').classList.add('active');
-}
-
-function closeV1Sheet() {
-  document.getElementById('v1-sheet-drawer').classList.remove('active');
-  if (playerState.drama && !playerState.locked && wasPlayingBeforeSheet && currentTab === 'watch') {
-    playerState.playing = true;
-    startBgAudio(playerState.drama.theme);
-  }
-}
-
-function toggleSplitSettings(force) {
-  splitSettingsOpen = typeof force === 'boolean' ? force : !splitSettingsOpen;
-  pStage.classList.toggle('split-mode', splitSettingsOpen);
-  syncQuickSettingsUI();
-  resizeCanvas();
-}
-
-function toggleCleanUI() {
-  cleanUIMode = !cleanUIMode;
-  pStage.classList.toggle('clean-ui', cleanUIMode);
-  syncQuickSettingsUI();
-  showToast(cleanUIMode ? 'Tampilan overlay disembunyikan' : 'Tampilan overlay ditampilkan');
-}
-
-function simulateDownloadEpisode() {
-  if (!playerState.drama) return;
-  showToast(`Mengunduh ${playerState.drama.title} (Eps ${playerState.ep}) offline...`);
-  setTimeout(() => showToast(`Episode ${playerState.ep} berhasil diunduh (simulasi)!`), 1400);
-}
-
-function toggleMiniPiP(force) {
-  const pip = document.getElementById('pip-mini');
-  const next = typeof force === 'boolean' ? force : !pip.classList.contains('active');
-  if (next && playerState.drama) {
-    document.getElementById('pip-title').textContent = playerState.drama.title;
-    document.getElementById('pip-ep').textContent = `Episode ${playerState.ep}`;
-    pip.style.background = `linear-gradient(145deg, ${playerState.drama.palette[0]}, ${playerState.drama.palette[1]})`;
-    pip.classList.add('active');
-    showToast('Mode Gambar-dalam-Gambar (PiP) aktif');
-  } else {
-    pip.classList.remove('active');
-  }
-}
-
-function reportEpisode() {
-  if (!playerState.drama) return;
-  confirmAction(
-    'Laporkan Episode',
-    `Kirim laporan untuk "${playerState.drama.title}" Episode ${playerState.ep}?`,
-    () => showToast('Terima kasih! Laporan Anda telah dikirim.')
-  );
-}
-
-function onPlayerPointerDown(e) {
-  if (!playerState.drama || playerState.locked) return;
-  if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
-  pointerIsDown = true;
-  longPressTriggered = false;
-  longPressStartX = e.clientX;
-  longPressStartY = e.clientY;
-
-  longPressTimer = setTimeout(() => {
-    if (!pointerIsDown) return;
-    longPressTriggered = true;
-    pointerIsDown = false;
-    if (navigator.vibrate) {
-      try { navigator.vibrate(25); } catch {}
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
     }
-    openV1Sheet();
-  }, LONG_PRESS_MS);
-}
 
-function onPlayerPointerMove(e) {
-  if (!pointerIsDown) return;
-  const dx = e.clientX - longPressStartX;
-  const dy = e.clientY - longPressStartY;
-  if (Math.hypot(dx, dy) > 14) {
-    cancelLongPress();
-  }
-}
-
-pCanvas.addEventListener('pointerdown', onPlayerPointerDown);
-pCanvas.addEventListener('pointermove', onPlayerPointerMove);
-pCanvas.addEventListener('pointerup', () => cancelLongPress());
-pCanvas.addEventListener('pointercancel', () => cancelLongPress());
-pCanvas.addEventListener('contextmenu', (e) => {
-  e.preventDefault();
-  if (playerState.drama && !playerState.locked) openV1Sheet();
-});
-
-pCanvas.addEventListener('click', (e) => {
-  if (longPressTriggered) {
-    longPressTriggered = false;
-    return;
-  }
-  if (playerState.locked) return;
-  const now = Date.now();
-  if (now - lastTap < 270) {
-    const rect = pCanvas.getBoundingClientRect();
-    const el = document.createElement('div');
-    el.className = 'heart-burst';
-    el.style.left = `${e.clientX - rect.left}px`; el.style.top = `${e.clientY - rect.top}px`;
-    el.innerHTML = `<svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
-    pStage.appendChild(el); setTimeout(() => el.remove(), 800);
-    if (!state.likes[playerState.drama.id]) toggleLikeCurrent();
-  } else {
-    playerState.playing = !playerState.playing;
-    document.getElementById('pause-indicator').style.display = playerState.playing ? 'none' : 'flex';
-  }
-  lastTap = now;
-});
-
-let swipeStartY = 0;
-pCanvas.addEventListener('touchstart', e => { swipeStartY = e.touches[0].clientY; }, { passive: true });
-pCanvas.addEventListener('touchend', e => {
-  if (!playerState.drama) return;
-  const dy = swipeStartY - e.changedTouches[0].clientY;
-  if (Math.abs(dy) > 65) {
-    if (dy > 0 && playerState.ep < playerState.drama.episodesCount) openDramaInPlayer(playerState.drama.id, playerState.ep + 1);
-    else if (dy < 0 && playerState.ep > 1) openDramaInPlayer(playerState.drama.id, playerState.ep - 1);
-  }
-});
-
-document.getElementById('scrub-bar').addEventListener('click', (e) => {
-  if (playerState.locked) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  playerState.time = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * EP_DURATION;
-});
-
-function updatePlayerRail() {
-  const d = playerState.drama;
-  if (!d) return;
-  const liked = !!state.likes[d.id];
-  document.getElementById('btn-like').classList.toggle('liked', liked);
-  const c = d.baseLikes + (liked ? 1 : 0);
-  document.getElementById('pl-like-count').textContent = c >= 1000 ? `${(c / 1000).toFixed(1)}K` : c;
-  document.getElementById('btn-save').classList.toggle('saved', state.bookmarks.includes(d.id));
-  const key = `${d.id}_${playerState.ep}`;
-  document.getElementById('pl-comment-count').textContent = DEFAULT_COMMENTS.length + (state.comments[key]?.length || 0);
-}
-
-function toggleLikeCurrent() {
-  const id = playerState.drama.id;
-  state.likes[id] = !state.likes[id];
-  if (state.likes[id]) sfxLike();
-  saveState(); updatePlayerRail();
-}
-
-function toggleSaveCurrent() {
-  const id = playerState.drama.id;
-  const idx = state.bookmarks.indexOf(id);
-  if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast('Dihapus dari Bookmark'); }
-  else { state.bookmarks.push(id); showToast('Disimpan ke Bookmark'); }
-  saveState(); updatePlayerRail();
-}
-
-function toggleMute() {
-  state.settings.audio = !state.settings.audio;
-  saveState(); updateMuteUI(); syncQuickSettingsUI();
-  if (!state.settings.audio) stopBgAudio();
-  else if (playerState.drama && playerState.playing) startBgAudio(playerState.drama.theme);
-}
-function updateMuteUI() {
-  document.getElementById('mute-lbl').textContent = state.settings.audio ? 'Suara' : 'Bisu';
-  document.getElementById('mute-icon').innerHTML = state.settings.audio
-    ? `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`
-    : `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>`;
-}
-
-const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
-function cycleSpeed() {
-  const idx = (SPEEDS.indexOf(state.settings.speed) + 1) % SPEEDS.length;
-  state.settings.speed = SPEEDS[idx]; saveState();
-  document.getElementById('btn-speed').textContent = `${state.settings.speed}x`;
-}
-function toggleSubtitles() {
-  state.settings.showSubs = !state.settings.showSubs; saveState();
-  document.getElementById('btn-sub').textContent = state.settings.showSubs ? 'CC: ON' : 'CC: OFF';
-  syncQuickSettingsUI();
-}
-
-function unlockWithCoins() {
-  if (state.coupons > 0) {
-    state.coupons -= 1;
-    state.unlocked[`${playerState.drama.id}_${playerState.ep}`] = true;
-    addCoinLog(`Pakai 1 Kupon: Eps ${playerState.ep}`, 0);
-    saveState(); showToast('Terbuka dengan 1 Kupon Bebas Episode!');
-    return openDramaInPlayer(playerState.drama.id, playerState.ep);
-  }
-  if (state.coins < 30) return showToast('Koin kurang! Klaim di Profil.');
-  state.coins -= 30;
-  state.unlocked[`${playerState.drama.id}_${playerState.ep}`] = true;
-  addCoinLog(`Buka Episode ${playerState.ep} (${playerState.drama.title})`, -30);
-  saveState(); sfxCoin(); showToast('Episode terbuka (-30 Koin)');
-  openDramaInPlayer(playerState.drama.id, playerState.ep);
-}
-
-function unlockWithAd() {
-  runSimulatedAd(`Buka Episode ${playerState.ep}`, () => {
-    state.unlocked[`${playerState.drama.id}_${playerState.ep}`] = true;
-    addCoinLog(`Iklan Buka Eps ${playerState.ep}`, 0);
-    saveState(); showToast('Episode berhasil dibuka!');
-    openDramaInPlayer(playerState.drama.id, playerState.ep);
-  });
-}
-
-function openEpisodeDrawer() {
-  const d = playerState.drama;
-  document.getElementById('ep-drawer-title').textContent = `${d.title} (${d.episodesCount} Eps)`;
-  document.getElementById('ep-grid').innerHTML = Array.from({ length: d.episodesCount }, (_, i) => {
-    const ep = i + 1;
-    const unl = isEpisodeUnlocked(d.id, ep);
-    return `<div class="ep-tile ${ep === playerState.ep ? 'active' : ''}" onclick="document.getElementById('ep-drawer').classList.remove('active');openDramaInPlayer('${d.id}', ${ep});">
-      <div style="font-size:14px;font-weight:800;">Eps ${ep}</div>
-      <div style="font-size:10px;color:${unl ? 'var(--emerald)' : 'var(--gold)'};margin-top:2px;">${ep <= 2 ? 'GRATIS' : (unl ? 'TERBUKA' : '30 Koin')}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('ep-drawer').classList.add('active');
-}
-
-function openCommentsDrawer() {
-  renderComments();
-  document.getElementById('comments-drawer').classList.add('active');
-}
-function renderComments() {
-  const key = `${playerState.drama.id}_${playerState.ep}`;
-  const list = [...(state.comments[key] || []), ...DEFAULT_COMMENTS];
-  document.getElementById('comments-drawer-title').textContent = `Komentar (${list.length})`;
-  document.getElementById('comments-list').innerHTML = list.map(c => `
-    <div class="comment-item">
-      <div class="comment-av">${c.user.charAt(0).toUpperCase()}</div>
-      <div><div style="font-size:12px;font-weight:700;color:var(--gold);">${c.user}</div><div style="font-size:13px;line-height:1.38;">${c.text}</div></div>
-    </div>`).join('');
-}
-function postComment() {
-  const inp = document.getElementById('comment-input');
-  const txt = inp.value.trim();
-  if (!txt) return;
-  const key = `${playerState.drama.id}_${playerState.ep}`;
-  if (!state.comments[key]) state.comments[key] = [];
-  state.comments[key].unshift({ user: state.username, text: txt });
-  state.commentsSentTotal += 1;
-  inp.value = ''; saveState(); renderComments(); updatePlayerRail();
-  showToast('Komentar terkirim!');
-}
-
-/* =========================================================
-   TAB 3: DAFTAR (BOOKMARK & RIWAYAT)
-========================================================= */
-let listSub = 'saved';
-function setListTab(t) {
-  listSub = t;
-  document.querySelectorAll('.sub-tab').forEach(el => el.classList.toggle('active', el.dataset.sub === t));
-  renderList();
-}
-function renderList() {
-  const box = document.getElementById('list-content');
-  if (listSub === 'saved') {
-    const items = DRAMAS.filter(d => state.bookmarks.includes(d.id));
-    box.innerHTML = items.length ? items.map(d => `
-      <div class="list-row" onclick="openDramaInPlayer('${d.id}', 1)">
-        <div class="list-thumb">${makePosterSVG(d, true)}</div>
-        <div class="list-info"><div class="list-title">${d.title}</div><div class="list-sub">${d.genre} • ${d.episodesCount} Episode</div></div>
-        <button class="btn btn-primary btn-sm">Putar</button>
-      </div>`).join('') : `<div class="empty-state">Belum ada drama di bookmark.</div>`;
-  } else {
-    const hist = Object.entries(state.history).sort((a, b) => b[1].ts - a[1].ts);
-    box.innerHTML = hist.length ? hist.map(([id, h]) => {
-      const d = DRAMAS.find(x => x.id === id); if (!d) return '';
-      return `<div class="list-row" onclick="openDramaInPlayer('${d.id}', ${h.ep})">
-        <div class="list-thumb">${makePosterSVG(d, true)}</div>
-        <div class="list-info"><div class="list-title">${d.title}</div><div class="list-sub">Terakhir: Episode ${h.ep}</div></div>
-        <button class="btn btn-ghost btn-sm">Lanjut</button>
-      </div>`;
-    }).join('') : `<div class="empty-state">Belum ada riwayat tontonan.</div>`;
-  }
-}
-
-/* =========================================================
-   TAB 4: PROFIL & BONUS (TAMPILAN AWAL v2)
-========================================================= */
-function renderProfile() {
-  updateCoinDisplays();
-  document.getElementById('prof-avatar-svg').innerHTML = AVATAR_SVGS[state.avatarIdx] || AVATAR_SVGS[0];
-  document.getElementById('prof-name').textContent = state.username;
-  document.getElementById('prof-coupons').textContent = state.coupons;
-  document.getElementById('prof-streak').textContent = state.streak;
-  document.getElementById('prof-badge').textContent = state.vip ? 'VIP' : 'MEMBER';
-
-  document.getElementById('st-watched').textContent = state.epsWatchedTotal;
-  document.getElementById('st-saved').textContent = state.bookmarks.length;
-  document.getElementById('st-likes').textContent = Object.values(state.likes).filter(Boolean).length;
-  document.getElementById('st-comments').textContent = state.commentsSentTotal;
-
-  const claimedToday = state.lastCheckinDate === todayStr();
-  const nextIdx = Math.min(state.streak, 6);
-  document.getElementById('streak-grid').innerHTML = CHECKIN_REWARDS.map((amt, i) => `
-    <div class="streak-day ${i < state.streak ? 'claimed' : ''} ${(!claimedToday && i === nextIdx) ? 'today' : ''}">
-      <div>H${i + 1}</div><div class="streak-coin">+${amt}</div>
-    </div>`).join('');
-  const cBtn = document.getElementById('btn-claim-checkin');
-  cBtn.disabled = claimedToday;
-  cBtn.textContent = claimedToday ? 'Sudah Diklaim Hari Ini ✓' : `Klaim Hari ke-${nextIdx + 1} (+${CHECKIN_REWARDS[nextIdx]} Koin)`;
-
-  const left = Math.max(0, AD_DAILY_LIMIT - state.adCountToday);
-  document.getElementById('ad-quota-txt').textContent = `${left}/${AD_DAILY_LIMIT}`;
-  document.getElementById('btn-watch-ad').disabled = left <= 0;
-
-  document.getElementById('tog-vip').classList.toggle('on', state.vip);
-  document.getElementById('tog-autonext').classList.toggle('on', state.settings.autoNext);
-  document.getElementById('tog-audio').classList.toggle('on', state.settings.audio);
-  document.getElementById('tog-subs').classList.toggle('on', state.settings.showSubs);
-  document.getElementById('sel-speed').value = String(state.settings.speed);
-  syncQuickSettingsUI();
-
-  document.getElementById('coin-log-list').innerHTML = state.coinLogs.length
-    ? state.coinLogs.map(l => `<div class="log-item">
-        <div><div style="font-weight:600;">${l.title}</div><div style="font-size:10px;color:var(--text-muted);">${l.time}</div></div>
-        <div class="${l.amount >= 0 ? 'log-plus' : 'log-minus'}">${l.amount > 0 ? '+' : ''}${l.amount}</div>
-      </div>`).join('')
-    : `<div style="font-size:12px;color:var(--text-muted);">Belum ada mutasi koin.</div>`;
-}
-
-function claimCheckin() {
-  if (state.lastCheckinDate === todayStr()) return;
-  const reward = CHECKIN_REWARDS[Math.min(state.streak, 6)];
-  state.coins += reward;
-  state.streak = state.streak >= 7 ? 1 : state.streak + 1;
-  state.lastCheckinDate = todayStr();
-  addCoinLog(`Check-in Harian (Hari ke-${state.streak})`, reward);
-  saveState(); sfxCoin(); showToast(`+${reward} Koin dari Check-in Harian!`);
-  renderProfile();
-}
-
-function watchRewardAd() {
-  if (state.adCountToday >= AD_DAILY_LIMIT) return showToast('Kuota iklan harian habis.');
-  runSimulatedAd('Dapatkan +25 Koin Bonus', () => {
-    state.adCountToday += 1;
-    state.coins += 25;
-    addCoinLog('Bonus Tonton Iklan', 25);
-    saveState(); sfxCoin(); showToast('+25 Koin berhasil ditambahkan!');
-    renderProfile();
-  });
-}
-
-function exchangeCoupon() {
-  if (state.coins < 40) return showToast('Minimal 40 Koin untuk menukar kupon.');
-  state.coins -= 40;
-  state.coupons += 1;
-  addCoinLog('Tukar 1 Kupon Bebas Episode', -40);
-  saveState(); sfxCoin(); showToast('Berhasil ditukar menjadi 1 Kupon!');
-  renderProfile();
-}
-
-function toggleVIP() {
-  state.vip = !state.vip;
-  saveState(); renderProfile(); syncQuickSettingsUI();
-  showToast(state.vip ? 'VIP Simulasi Aktif!' : 'VIP Simulasi Dimatikan');
-  if (playerState.drama && currentTab === 'watch') openDramaInPlayer(playerState.drama.id, playerState.ep);
-}
-
-function toggleSetting(key) {
-  state.settings[key] = !state.settings[key];
-  saveState(); renderProfile(); syncQuickSettingsUI();
-  if (key === 'audio') {
-    updateMuteUI();
-    if (!state.settings.audio) stopBgAudio();
-    else if (playerState.drama && playerState.playing && currentTab === 'watch') startBgAudio(playerState.drama.theme);
-  }
-  if (key === 'showSubs') {
-    document.getElementById('btn-sub').textContent = state.settings.showSubs ? 'CC: ON' : 'CC: OFF';
-  }
-}
-
-function setDefaultSpeed(val) {
-  state.settings.speed = parseFloat(val) || 1;
-  saveState();
-  document.getElementById('btn-speed').textContent = `${state.settings.speed}x`;
-  const sel = document.getElementById('sel-speed');
-  if (sel) sel.value = String(state.settings.speed);
-  syncQuickSettingsUI();
-  showToast(`Kecepatan default diatur ke ${state.settings.speed}x`);
-}
-
-let tempAvatarIdx = 0;
-function openEditProfileModal() {
-  tempAvatarIdx = state.avatarIdx;
-  document.getElementById('edit-name-input').value = state.username;
-  renderAvatarPicker();
-  document.getElementById('edit-profile-modal').classList.add('active');
-}
-function renderAvatarPicker() {
-  document.getElementById('avatar-picker').innerHTML = AVATAR_SVGS.map((svg, i) =>
-    `<div class="av-opt ${tempAvatarIdx === i ? 'selected' : ''}" onclick="tempAvatarIdx=${i};renderAvatarPicker();">${svg}</div>`
-  ).join('');
-}
-function saveProfileEdit() {
-  const name = document.getElementById('edit-name-input').value.trim();
-  if (!name) return showToast('Nama tidak boleh kosong.');
-  state.username = name.slice(0, 18);
-  state.avatarIdx = tempAvatarIdx;
-  saveState();
-  document.getElementById('edit-profile-modal').classList.remove('active');
-  renderProfile(); showToast('Profil berhasil diperbarui!');
-}
-
-let confirmCb = null;
-function confirmAction(title, msg, cb) {
-  document.getElementById('confirm-title').textContent = title;
-  document.getElementById('confirm-msg').textContent = msg;
-  confirmCb = cb;
-  document.getElementById('confirm-modal').classList.add('active');
-}
-document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-  document.getElementById('confirm-modal').classList.remove('active');
-  if (confirmCb) confirmCb();
-});
-
-function resetHistory() {
-  state.history = {};
-  saveState(); renderProfile(); showToast('Riwayat tontonan berhasil dihapus.');
-}
-function resetAllData() {
-  state = defaultState();
-  saveState(); renderProfile(); updateCoinDisplays();
-  showToast('Seluruh data aplikasi telah direset.');
-}
-
-/* =========================================================
-   IKLAN SIMULASI 5 DETIK
-========================================================= */
-let adTimer = null;
-function runSimulatedAd(title, onComplete) {
-  const modal = document.getElementById('ad-modal');
-  const ctx = document.getElementById('ad-canvas').getContext('2d');
-  document.getElementById('ad-title').textContent = title;
-  modal.classList.add('active');
-
-  let elapsed = 0;
-  const total = 5000;
-  clearInterval(adTimer);
-  adTimer = setInterval(() => {
-    elapsed += 50;
-    document.getElementById('ad-fill').style.width = `${Math.min(100, (elapsed / total) * 100)}%`;
-    const left = Math.ceil((total - elapsed) / 1000);
-    document.getElementById('ad-countdown').textContent = left > 0 ? `${left} detik tersisa...` : 'Selesai!';
-
-    const g = ctx.createLinearGradient(0, 0, 330, 210);
-    g.addColorStop(0, '#190e16'); g.addColorStop(1, '#2d1a26');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 330, 210);
-    ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('DramaKilat v2', 165, 96);
-    ctx.fillStyle = '#fff'; ctx.font = '13px sans-serif';
-    ctx.fillText('Drama pendek tanpa batas, setiap saat', 165, 126);
-
-    if (elapsed >= total) {
-      clearInterval(adTimer);
-      modal.classList.remove('active');
-      if (onComplete) onComplete();
+    /* Forms inside modals */
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 6px;
+      outline: none;
     }
-  }, 50);
-}
 
-/* INIT */
-updateCoinDisplays();
-renderHome();
-</script>
-</body>
-</html>
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .nominal-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .nominal-btn small {
+      display: block;
+      color: var(--gold);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .nominal-btn.active {
+      border-color: var(--primary);
+      background: rgba(255, 45, 85, 0.14);
+    }
