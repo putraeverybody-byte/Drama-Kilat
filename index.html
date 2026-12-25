@@ -1126,9 +1126,9 @@
         </div>
 
         <div class="player-actions">
-          <button type="button" class="action-btn" id="btnLike">
+          <button type="button" class="action-btn" id="like-btn">
             <span class="action-circle">❤️</span>
-            <span id="likeCount">1.2rb</span>
+            <span id="likecount">1.2rb</span>
           </button>
           <button type="button" class="action-btn" id="btnComment">
             <span class="action-circle">💬</span>
@@ -2549,5 +2549,14 @@
       requestAnimationFrame(renderFrame);
     });
   </script>
+  <script>const likeBtn = document.getElementById('like-btn');
+
+let liked = localStorage.getItem('isLiked') === 'true';
+
+likeBtn.addEventListener('click', () => {
+  liked = !liked;
+  localStorage.setItem('isLiked', liked);
+});
+    
 </body>
 </html>
