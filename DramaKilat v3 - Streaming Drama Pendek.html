@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DramaKilat v3 - Streaming Drama Pendek</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f6fb;
+      --muted: #9aa4b2;
+      --primary: #ff2d55;
+      --primary-2: #ff6b81;
+      --gold: #f5b942;
+      --success: #22c55e;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #050608;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* App Shell */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .view-player {
+      padding-bottom: 0;
+      overflow: hidden;
+      background: #000;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(12px);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+
+    .brand span {
+      color: var(--primary);
+    }
+
+    .coin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Search & Filter */
+    .search-wrap {
+      padding: 12px 16px 6px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Hero Banner */
+    .hero-card {
+      margin: 0 16px 14px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #3b1024 0%, #1c1028 55%, #0f1629 100%);
+      border: 1px solid rgba(255, 45, 85, 0.25);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Section Header */
+    .sec-head {
+      padding: 4px 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sec-head h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+    }
+
+    .sec-head span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Drama Grid */
+    .drama-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 0 16px;
+    }
+
+    .drama-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .drama-card:active {
+      transform: scale(0.97);
+    }
+
+    .poster-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #1a1f2c;
+      overflow: hidden;
+    }
+
+    .poster-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .poster-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Player Stage */
+    .player-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #playerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    .pill-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .player-top-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 6;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-actions {
+      position: absolute;
+      right: 12px;
+      bottom: 84px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 6;
+      transition: opacity 0.2s ease;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .action-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      backdrop-filter: blur(6px);
+    }
+
+    .action-btn.active .action-circle {
+      background: rgba(255, 45, 85, 0.85);
+      border-color: var(--primary);
+    }
+
+    .player-bottom-overlay {
+      position: absolute;
+      left: 12px;
+      right: 70px;
+      bottom: 20px;
+      z-index: 6;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .player-drama-title {
+      font-size: 15px;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      margin-bottom: 4px;
+    }
+
+    .player-drama-sub {
+      font-size: 12px;
+      color: #e2e8f0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+    }
+
+    /* Subtitle Box */
+    .subtitle-box {
+      position: absolute;
+      left: 18px;
+      right: 74px;
+      bottom: 108px;
+      text-align: center;
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .subtitle-pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 6px 12px;
+      border-radius: 10px;
+      max-width: 100%;
+    }
+
+    /* Clean UI Mode */
+    .restore-ui-btn {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 12;
+    }
+
+    .player-stage.clean-ui .player-top-overlay,
+    .player-stage.clean-ui .player-actions,
+    .player-stage.clean-ui .player-bottom-overlay,
+    .player-stage.clean-ui .subtitle-box {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .player-stage.clean-ui .restore-ui-btn {
+      display: inline-flex;
+    }
+
+    /* YouTube Shorts / Reels Hold 2x Overlay */
+    .speed2x-badge {
+      display: none;
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.76);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .speed2x-hint {
+      display: none;
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 16px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .player-stage.holding-2x .speed2x-badge,
+    .player-stage.locked-2x .speed2x-badge,
+    .player-stage.holding-2x .speed2x-hint,
+    .player-stage.locked-2x .speed2x-hint {
+      display: block;
+    }
+
+    .player-stage.holding-2x .player-top-overlay,
+    .player-stage.holding-2x .player-actions,
+    .player-stage.holding-2x .player-bottom-overlay {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Episode Lock Overlay */
+    .lock-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 8, 12, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 9;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .lock-overlay.show {
+      display: flex;
+    }
+
+    .lock-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .lock-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .lock-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      max-width: 260px;
+      line-height: 1.45;
+    }
+
+    /* Floating Heart */
+    .floating-heart {
+      position: absolute;
+      font-size: 56px;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+      z-index: 15;
+      animation: popHeart 0.7s ease forwards;
+    }
+
+    @keyframes popHeart {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      30% { opacity: 1; transform: translate(-50%, -65%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95); }
+    }
+
+    /* Panel Cards */
+    .panel-card {
+      margin: 0 16px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+
+    .checkin-day {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 2px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .checkin-day b {
+      display: block;
+      font-size: 11px;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .checkin-day.done {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .list-row b {
+      font-size: 13px;
+      display: block;
+    }
+
+    .list-row small {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Profile Avatar */
+    .profile-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--primary);
+      flex: 0 0 60px;
+      cursor: pointer;
+    }
+
+    .vip-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .vip-badge.active {
+      background: rgba(245, 185, 66, 0.18);
+      color: var(--gold);
+      border-color: rgba(245, 185, 66, 0.45);
+    }
+
+    /* Balance Strip */
+    .balance-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(255, 45, 85, 0.12));
+      border: 1px solid rgba(245, 185, 66, 0.32);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 62px;
+      flex: 0 0 62px;
+      background: rgba(11, 13, 18, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .nav-btn span.ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 24px;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      margin: 0 auto 12px;
+    }
+
+    .quick-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px 12px;
+    }
+
+    .quick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-row:last-child {
+      border-bottom: none;
+    }
+
+    .speed-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .speed-pill {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .speed-select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex: 0 0 44px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b3242;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Forms inside modals */
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 6px;
+      outline: none;
+    }
+
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .nominal-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .nominal-btn small {
+      display: block;
+      color: var(--gold);
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .nominal-btn.active {
+      border-color: var(--primary);
+      background: rgba(255, 45, 85, 0.14);
+    }
+
+    /* E-Wallet Selector */
+    .ewallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ewallet-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .ewallet-btn.active[data-wallet="GoPay"] {
+      background: rgba(0, 170, 19, 0.16);
+      border-color: #00aa13;
+      color: #4ade80;
+    }
+
+    .ewallet-btn.active[data-wallet="ShopeePay"] {
+      background: rgba(238, 77, 45, 0.16);
+      border-color: #ee4d2d;
+      color: #fb923c;
+    }
+
+    .ewallet-btn.active[data-wallet="DANA"] {
+      background: rgba(17, 142, 234, 0.16);
+      border-color: #118eea;
+      color: #60a5fa;
+    }
+
+    /* VIP Member Section */
+    .vip-plans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .vip-plan-card {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vip-plan-card:active {
+      transform: scale(0.97);
+    }
+
+    .vip-plan-card:hover {
+      border-color: rgba(245, 185, 66, 0.55);
+    }
+
+    .vip-plan-badge {
+      position: absolute;
+      top: -8px;
+      right: 8px;
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #111827;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+    }
+
+    .vip-plan-duration {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .vip-plan-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .vip-plan-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .vip-active-box {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.16), rgba(255, 45, 85, 0.1));
+      border: 1px solid rgba(245, 185, 66, 0.42);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .vip-active-box b {
+      color: var(--gold);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(20, 24, 33, 0.96);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 90;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TAB 1: BERANDA -->
+    <section class="view active" id="viewHome">
+      <header class="topbar">
+        <div class="brand">Drama<span>Kilat</span></div>
+        <button type="button" class="coin-chip" id="topCoinBtn">🪙 <span id="topCoinText">150</span></button>
+      </header>
+
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="searchInput" placeholder="Cari judul drama atau genre..." />
+      </div>
+
+      <div class="chip-row" id="genreRow"></div>
+
+      <div class="hero-card">
+        <span class="hero-badge">RILIS BARU HD</span>
+        <h1 class="hero-title">Drama Pendek Vertikal Seru, Langsung Nonton Tanpa Ribet</h1>
+        <p class="hero-desc">Tahan layar video untuk kecepatan 2x ala YouTube Shorts, tarik ke bawah untuk mengunci, atau ketuk ⋮ untuk menu pemutar lengkap.</p>
+        <button type="button" class="btn-primary" id="heroWatchBtn">▶ Tonton Sekarang</button>
+      </div>
+
+      <div class="sec-head">
+        <h2>Katalog Drama</h2>
+        <span id="catalogCount">6 Judul</span>
+      </div>
+      <div class="drama-grid" id="homeGrid"></div>
+    </section>
+
+    <!-- TAB 2: TONTON -->
+    <section class="view view-player" id="viewWatch">
+      <div class="player-stage" id="playerStage">
+        <canvas id="playerCanvas"></canvas>
+
+        <div class="player-top-overlay">
+          <button type="button" class="pill-dark" id="btnBackHome">‹ Beranda</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="pill-dark" id="playerEpBadge">Ep 1 / 12</span>
+            <button type="button" class="pill-dark" id="btnPlayerMenu" aria-label="Menu Pemutar" style="padding:6px 11px;font-size:15px;line-height:1;">⋮</button>
+          </div>
+        </div>
+
+        <div class="speed2x-badge" id="speed2xBadge">2x ▸▸</div>
+        <div class="speed2x-hint" id="speed2xHint">↓ Tarik ke bawah untuk mengunci kecepatan 2x</div>
+        <button type="button" class="pill-dark restore-ui-btn" id="btnRestoreUI">Tampilkan UI</button>
+
+        <div class="subtitle-box" id="subtitleBox">
+          <span class="subtitle-pill" id="subtitleText">Memuat dialog...</span>
+        </div>
+
+        <div class="player-actions">
+          <button type="button" class="action-btn" id="btnLike">
+            <span class="action-circle">❤️</span>
+            <span id="likeCount">1.2rb</span>
+          </button>
+          <button type="button" class="action-btn" id="btnComment">
+            <span class="action-circle">💬</span>
+            <span id="commentCount">0</span>
+          </button>
+          <button type="button" class="action-btn" id="btnBookmark">
+            <span class="action-circle">🔖</span>
+            <span id="bookmarkText">Simpan</span>
+          </button>
+          <button type="button" class="action-btn" id="btnShare">
+            <span class="action-circle">↗</span>
+            <span>Bagikan</span>
+          </button>
+        </div>
+
+        <div class="player-bottom-overlay">
+          <div class="player-drama-title" id="playerTitle">Judul Drama</div>
+          <div class="player-drama-sub" id="playerSub">Genre • Episode 1</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="lock-overlay" id="lockOverlay">
+          <div class="lock-icon">🔒</div>
+          <div class="lock-title">Episode Terkunci</div>
+          <div class="lock-desc">Episode 3 ke atas membutuhkan 30 Koin atau tonton iklan simulasi singkat.</div>
+          <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:240px;">
+            <button type="button" class="btn-primary" id="btnUnlockCoin">🪙 Buka (30 Koin)</button>
+            <button type="button" class="btn-secondary" id="btnUnlockAd">📺 Tonton Iklan (5 dtk)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FAVORIT -->
+    <section class="view" id="viewFav">
+      <header class="topbar">
+        <div class="brand">Daftar <span>Saya</span></div>
+      </header>
+      <div class="sec-head" style="margin-top:8px;">
+        <h2>Drama Disimpan</h2>
+        <span id="favCount">0 Judul</span>
+      </div>
+      <div class="drama-grid" id="favGrid"></div>
+    </section>
+
+    <!-- TAB 4: HADIAH -->
+    <section class="view" id="viewReward">
+      <header class="topbar">
+        <div class="brand">Pusat <span>Hadiah</span></div>
+        <div class="coin-chip">🪙 <span id="rewardCoinText">150</span></div>
+      </header>
+
+      <div class="panel-card" style="margin-top:12px;">
+        <div class="panel-title">
+          <span>Check-in Harian (7 Hari)</span>
+          <span id="checkInProgress" style="font-size:11.5px;color:var(--gold);">0 / 7</span>
+        </div>
+        <div class="checkin-grid" id="checkInGrid"></div>
+        <button type="button" class="btn-primary" id="btnCheckIn" style="width:100%;">Klaim Check-in Hari Ini</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>Misi & Bonus Harian</span></div>
+        <div class="list-row">
+          <div>
+            <b>Tonton Iklan Koin Simulasi</b>
+            <small id="adQuotaText">Sisa 5/5 hari ini (+20 Koin)</small>
+          </div>
+          <button type="button" class="btn-secondary" id="btnWatchAdCoin">Tonton</button>
+        </div>
+        <div class="list-row">
+          <div>
+            <b>Roda Bonus Harian</b>
+            <small id="spinStatusText">1x putaran gratis setiap hari</small>
+          </div>
+          <button type="button" class="btn-secondary" id="btnSpinWheel">Putar</button>
+        </div>
+        <div class="list-row">
+          <div>
+            <b>Tukar Kupon Promo</b>
+            <small>Kode: KILAT50, VIP100, DRAMA30</small>
+          </div>
+          <button type="button" class="btn-secondary" id="btnOpenCoupon">Tukar</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>Pertukaran Hadiah</span></div>
+        <div class="list-row">
+          <div>
+            <b>Tarik Saldo ke E-Wallet</b>
+            <small>GoPay, ShopeePay & DANA • Min. 1.000 Koin</small>
+          </div>
+          <button type="button" class="btn-primary" id="btnOpenExchange">Tukar</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>Riwayat Mutasi Koin</span></div>
+        <div id="coinHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AKUN -->
+    <section class="view" id="viewProfile">
+      <header class="topbar">
+        <div class="brand">Profil <span>Akun</span></div>
+      </header>
+
+      <div class="panel-card" style="margin-top:12px;">
+        <div class="profile-head">
+          <div class="avatar-circle" id="avatarBox" title="Ketuk untuk ganti avatar"></div>
+          <div style="flex:1;">
+            <div style="font-size:16px;font-weight:800;" id="profileName">Penonton Drama</div>
+            <div style="font-size:11.5px;color:var(--muted);">ID: DK-882419</div>
+            <span class="vip-badge" id="profileVipBadge">Member Reguler</span>
+          </div>
+          <button type="button" class="btn-secondary" id="btnEditName">Edit</button>
+        </div>
+      </div>
+
+      <div class="panel-card balance-strip">
+        <div>
+          <div style="font-size:11.5px;color:#e2e8f0;font-weight:600;">Saldo Koin Anda</div>
+          <div style="font-size:20px;font-weight:800;color:var(--gold);">🪙 <span id="profileCoinText">150</span> Koin</div>
+        </div>
+        <button type="button" class="btn-primary" id="btnGoReward">Pusat Hadiah</button>
+      </div>
+
+      <div class="panel-card" id="vipMemberCard">
+        <div class="panel-title">
+          <span>👑 VIP Member</span>
+          <span style="font-size:11px;color:var(--gold);">Buka Semua Episode</span>
+        </div>
+        <div id="vipActiveBox" class="vip-active-box" style="display:none;"></div>
+        <div class="vip-plans-grid" id="vipPlansGrid">
+          <button type="button" class="vip-plan-card" data-plan="1 Minggu" data-price="Rp 10.000" data-days="7">
+            <span class="vip-plan-duration">1 Minggu</span>
+            <span class="vip-plan-price">Rp 10.000</span>
+            <span class="vip-plan-sub">Akses penuh 7 hari</span>
+          </button>
+          <button type="button" class="vip-plan-card" data-plan="1 Bulan" data-price="Rp 29.000" data-days="30">
+            <span class="vip-plan-badge">Populer</span>
+            <span class="vip-plan-duration">1 Bulan</span>
+            <span class="vip-plan-price">Rp 29.000</span>
+            <span class="vip-plan-sub">Akses penuh 30 hari</span>
+          </button>
+          <button type="button" class="vip-plan-card" data-plan="3 Bulan" data-price="Rp 50.000" data-days="90">
+            <span class="vip-plan-badge">Hemat</span>
+            <span class="vip-plan-duration">3 Bulan</span>
+            <span class="vip-plan-price">Rp 50.000</span>
+            <span class="vip-plan-sub">Akses penuh 90 hari</span>
+          </button>
+          <button type="button" class="vip-plan-card" data-plan="1 Tahun" data-price="Rp 130.000" data-days="365">
+            <span class="vip-plan-badge">Terbaik</span>
+            <span class="vip-plan-duration">1 Tahun</span>
+            <span class="vip-plan-price">Rp 130.000</span>
+            <span class="vip-plan-sub">Akses penuh 365 hari</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>Pengaturan Cepat</span></div>
+        <div class="list-row">
+          <div>
+            <b>Reset Data Aplikasi</b>
+            <small>Hapus semua riwayat, koin, dan simpanan lokal</small>
+          </div>
+          <button type="button" class="btn-secondary" id="btnResetData" style="color:#fda4af;">Reset</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title"><span>FAQ Singkat</span></div>
+        <div class="list-row">
+          <div>
+            <b>Bagaimana cara mempercepat 2x?</b>
+            <small>Tahan layar video di tab Tonton, lalu tarik ke bawah untuk mengunci 2x.</small>
+          </div>
+        </div>
+        <div class="list-row">
+          <div>
+            <b>Di mana menu pengaturan pemutar?</b>
+            <small>Ketuk ikon titik tiga vertikal (⋮) di pojok kanan atas pemutar video.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION (5 TABS) -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-view="viewHome"><span class="ico">🏠</span><span>Beranda</span></button>
+      <button type="button" class="nav-btn" data-view="viewWatch"><span class="ico">▶</span><span>Tonton</span></button>
+      <button type="button" class="nav-btn" data-view="viewFav"><span class="ico">🔖</span><span>Favorit</span></button>
+      <button type="button" class="nav-btn" data-view="viewReward"><span class="ico">🎁</span><span>Hadiah</span></button>
+      <button type="button" class="nav-btn" data-view="viewProfile"><span class="ico">👤</span><span>Akun</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: MENU PEMUTAR (YOUTUBE SHORTS STYLE - TANPA MODE VIP) -->
+  <div class="modal-backdrop" id="playerMenuModal">
+    <div class="modal-sheet" style="background:#0f1218;">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:15.5px;font-weight:800;">⋮ Menu Pemutar</h3>
+        <button type="button" class="pill-dark" data-close="playerMenuModal">✕</button>
+      </div>
+      <div class="quick-card">
+        <div class="quick-row" id="ytMenuDesc"><span>📄 Deskripsi</span><span>›</span></div>
+        <div class="quick-row" id="ytMenuClean"><span>⛶ Hapus Layar</span><span id="ytCleanStatus" style="font-size:12px;color:var(--muted);">Normal</span></div>
+        <div class="quick-row" id="ytMenuSub"><span>CC Teks / Subtitle</span><span id="ytSubStatus" style="font-size:12px;color:var(--muted);">Aktif</span></div>
+        <div class="quick-row" style="cursor:default;">
+          <span>⚙ Kualitas video</span>
+          <select class="speed-select" id="ytQualitySelect">
+            <option value="360p">360p</option>
+            <option value="480p">480p</option>
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+          </select>
+        </div>
+        <div class="quick-row" style="cursor:default;">
+          <span>⏱ Kecepatan putar</span>
+          <div class="speed-pills" id="ytSpeedPills">
+            <button type="button" class="speed-pill" data-speed="0.5">0.5×</button>
+            <button type="button" class="speed-pill" data-speed="1">1×</button>
+            <button type="button" class="speed-pill" data-speed="1.5">1.5×</button>
+            <button type="button" class="speed-pill" data-speed="2">2×</button>
+          </div>
+        </div>
+        <div class="quick-row" id="ytMenuNotInterested"><span>⊘ Tidak tertarik</span><span>›</span></div>
+        <div class="quick-row" id="ytMenuReport"><span>⚑ Laporkan</span><span>›</span></div>
+      </div>
+
+      <div class="quick-card" style="margin-top:10px;">
+        <div class="quick-row" style="cursor:default;">
+          <div>
+            <div>Auto-Next Episode</div>
+            <small style="color:var(--muted);font-weight:500;">Putar episode berikutnya otomatis</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="ytAutoNextToggle" /><span class="slider"></span></label>
+        </div>
+        <div class="quick-row" style="cursor:default;">
+          <div>
+            <div>Efek Suara / Audio</div>
+            <small style="color:var(--muted);font-weight:500;">Audio prosedural Web Audio</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="ytAudioToggle" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESKRIPSI -->
+  <div class="modal-backdrop" id="descModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="font-size:16px;font-weight:800;" id="descTitle">Judul Drama</h3>
+        <button type="button" class="pill-dark" data-close="descModal">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px;" id="descMeta"></p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.55;" id="descBody"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: LAPORKAN -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">⚑ Laporkan Drama</h3>
+        <button type="button" class="pill-dark" data-close="reportModal">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn-secondary" data-report="Video macet / gagal dimuat">Video macet / gagal dimuat</button>
+        <button type="button" class="btn-secondary" data-report="Subtitle tidak sinkron">Subtitle tidak sinkron</button>
+        <button type="button" class="btn-secondary" data-report="Audio tidak terdengar">Audio tidak terdengar</button>
+        <button type="button" class="btn-secondary" data-report="Konten tidak pantas">Konten tidak pantas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KOMENTAR -->
+  <div class="modal-backdrop" id="commentModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">💬 Komentar Netizen</h3>
+        <button type="button" class="pill-dark" data-close="commentModal">✕</button>
+      </div>
+      <div id="commentList" style="max-height:220px;overflow-y:auto;margin-bottom:10px;"></div>
+      <form id="commentForm" style="display:flex;gap:8px;">
+        <input type="text" class="field-input" id="commentInput" placeholder="Tulis komentar..." style="margin-top:0;flex:1;" />
+        <button type="submit" class="btn-primary">Kirim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PERTUKARAN HADIAH (E-WALLET: GOPAY, SHOPEEPAY, DANA) -->
+  <div class="modal-backdrop" id="exchangeModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">Pertukaran Hadiah</h3>
+        <button type="button" class="pill-dark" data-close="exchangeModal">✕</button>
+      </div>
+      <label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">Pilih E-Wallet</label>
+      <div class="ewallet-grid" id="ewalletGrid">
+        <button type="button" class="ewallet-btn active" data-wallet="GoPay">GoPay</button>
+        <button type="button" class="ewallet-btn" data-wallet="ShopeePay">ShopeePay</button>
+        <button type="button" class="ewallet-btn" data-wallet="DANA">DANA</button>
+      </div>
+      <label id="ewalletLabel" style="font-size:12px;color:var(--muted);font-weight:700;">Nomor GoPay</label>
+      <input type="tel" class="field-input" id="ewalletNumber" placeholder="Contoh Nomor GoPay: 081234567890" />
+      <div class="nominal-grid" id="nominalGrid">
+        <button type="button" class="nominal-btn active" data-coins="1000" data-rp="Rp 10.000">Rp 10.000<small>1.000 Koin</small></button>
+        <button type="button" class="nominal-btn" data-coins="2500" data-rp="Rp 25.000">Rp 25.000<small>2.500 Koin</small></button>
+        <button type="button" class="nominal-btn" data-coins="5000" data-rp="Rp 50.000">Rp 50.000<small>5.000 Koin</small></button>
+        <button type="button" class="nominal-btn" data-coins="10000" data-rp="Rp 100.000">Rp 100.000<small>10.000 Koin</small></button>
+      </div>
+      <button type="button" class="btn-primary" id="btnSubmitExchange" style="width:100%;">Konfirmasi Penukaran GoPay</button>
+    </div>
+  </div>
+
+  <!-- MODAL: KUPON -->
+  <div class="modal-backdrop" id="couponModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">Tukar Kupon Promo</h3>
+        <button type="button" class="pill-dark" data-close="couponModal">✕</button>
+      </div>
+      <input type="text" class="field-input" id="couponInput" placeholder="Masukkan kode (KILAT50 / VIP100 / DRAMA30)" />
+      <button type="button" class="btn-primary" id="btnSubmitCoupon" style="width:100%;margin-top:10px;">Klaim Kupon</button>
+    </div>
+  </div>
+
+  <!-- MODAL: IKLAN SIMULASI -->
+  <div class="modal-backdrop" id="adModal">
+    <div class="modal-sheet" style="text-align:center;">
+      <div class="sheet-handle"></div>
+      <div style="font-size:34px;margin-bottom:6px;">📺</div>
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:4px;">Iklan Simulasi Berjalan</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Tunggu <b id="adCountdown">5</b> detik untuk mendapatkan hadiah.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT NAMA -->
+  <div class="modal-backdrop" id="nameModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">Edit Nama Pengguna</h3>
+        <button type="button" class="pill-dark" data-close="nameModal">✕</button>
+      </div>
+      <input type="text" class="field-input" id="nameInput" maxlength="24" placeholder="Nama baru..." />
+      <button type="button" class="btn-primary" id="btnSaveName" style="width:100%;margin-top:10px;">Simpan Nama</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CHECKOUT VIP MEMBER -->
+  <div class="modal-backdrop" id="vipCheckoutModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="font-size:16px;font-weight:800;">👑 Checkout VIP Member</h3>
+        <button type="button" class="pill-dark" data-close="vipCheckoutModal">✕</button>
+      </div>
+      <div class="vip-active-box" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b id="checkoutPlanName" style="font-size:14px;">VIP 1 Bulan</b>
+          <b id="checkoutPlanPrice" style="font-size:15px;">Rp 29.000</b>
+        </div>
+        <div id="checkoutPlanDuration" style="font-size:11.5px;color:#e2e8f0;margin-top:3px;">Durasi: 30 hari • Semua episode terbuka</div>
+      </div>
+      <label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">Pilih Metode Pembayaran</label>
+      <div class="ewallet-grid" id="vipWalletGrid">
+        <button type="button" class="ewallet-btn active" data-wallet="GoPay">GoPay</button>
+        <button type="button" class="ewallet-btn" data-wallet="ShopeePay">ShopeePay</button>
+        <button type="button" class="ewallet-btn" data-wallet="DANA">DANA</button>
+      </div>
+      <button type="button" class="btn-primary" id="btnConfirmVip" style="width:100%;margin-top:4px;">Aktifkan VIP Sekarang</button>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI RESET -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">Reset Semua Data?</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Koin, daftar favorit, komentar, dan pengaturan akan dikembalikan ke awal.</p>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-secondary" data-close="resetModal" style="flex:1;">Batal</button>
+        <button type="button" class="btn-primary" id="btnConfirmReset" style="flex:1;">Ya, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const STORAGE_KEY = "dramakilat_v3_clean";
+
+      const DRAMAS = [
+        {
+          id: "d1",
+          title: "Pewaris Rahasia di Kantor",
+          genre: "Romantis",
+          episodes: 12,
+          color1: "#ff2d55",
+          color2: "#2b1055",
+          likes: 1280,
+          lines: [
+            "Raka menyamar jadi kurir magang di perusahaan ayahnya sendiri.",
+            "Sinta adalah satu-satunya orang yang mau membelanya saat rapat.",
+            "Hari ini identitas asli Raka akhirnya terbongkar di depan direksi."
+          ]
+        },
+        {
+          id: "d2",
+          title: "Janji Hujan di Sudirman",
+          genre: "Romantis",
+          episodes: 10,
+          color1: "#3b82f6",
+          color2: "#0f172a",
+          likes: 940,
+          lines: [
+            "Payung hitam itu mempertemukan mereka setiap pukul enam sore.",
+            "Lima tahun berlalu, suara biola Nadya kembali terdengar di lobi.",
+            "Apakah janji lama masih berlaku di kota yang tak pernah tidur?"
+          ]
+        },
+        {
+          id: "d3",
+          title: "Pembalasan Sang Dokter Muda",
+          genre: "Misteri",
+          episodes: 14,
+          color1: "#10b981",
+          color2: "#06201b",
+          likes: 1520,
+          lines: [
+            "Rekam medis pasien VIP itu sengaja diubah pada malam kejadian.",
+            "Dr. Arya menyimpan salinan asli di dalam flashdisk tua miliknya.",
+            "Satu per satu saksi mulai berani bicara di ruang komite."
+          ]
+        },
+        {
+          id: "d4",
+          title: "Bos Galak Jatuh Cinta",
+          genre: "Komedi",
+          episodes: 12,
+          color1: "#f59e0b",
+          color2: "#2c1608",
+          likes: 2110,
+          lines: [
+            "Semua karyawan takut pada Pak Dirga, kecuali asisten barunya.",
+            "Salah kirim pesan malah membuat rapat pagi jadi penuh tawa.",
+            "Ternyata di balik wajah dingin itu, dia diam-diam perhatian."
+          ]
+        },
+        {
+          id: "d5",
+          title: "Misi Terakhir Kurir Malam",
+          genre: "Aksi",
+          episodes: 15,
+          color1: "#ef4444",
+          color2: "#1f0a10",
+          likes: 1760,
+          lines: [
+            "Paket bersegel merah itu harus tiba sebelum tengah malam.",
+            "Jalanan ibu kota mendadak sunyi saat tiga motor hitam membuntuti.",
+            "Hanya satu rute rahasia yang bisa menyelamatkan semuanya."
+          ]
+        },
+        {
+          id: "d6",
+          title: "Rahasia Rumah No. 17",
+          genre: "Misteri",
+          episodes: 11,
+          color1: "#8b5cf6",
+          color2: "#120c29",
+          likes: 880,
+          lines: [
+            "Lampu lantai dua selalu menyala tepat pukul dua belas malam.",
+            "Di balik lukisan tua, terdapat pintu menuju ruang kerja ayah.",
+            "Kebenaran tentang surat terakhir itu akhirnya terungkap."
+          ]
+        }
+      ];
+
+      const AVATARS = [
+        `<svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#ff2d55"/><circle cx="32" cy="24" r="12" fill="#ffe4e6"/><path d="M12 58c4-14 36-14 40 0" fill="#ffe4e6"/></svg>`,
+        `<svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#3b82f6"/><circle cx="32" cy="24" r="12" fill="#dbeafe"/><path d="M12 58c4-14 36-14 40 0" fill="#dbeafe"/></svg>`,
+        `<svg viewBox="0 0 64 64" width="64" height="64"><rect width="64" height="64" fill="#10b981"/><circle cx="32" cy="24" r="12" fill="#d1fae5"/><path d="M12 58c4-14 36-14 40 0" fill="#d1fae5"/></svg>`
+      ];
+
+      const DEFAULT_STATE = {
+        username: "Penonton Drama",
+        avatarIdx: 0,
+        coins: 150,
+        isVip: false,
+        vipPlanName: "",
+        vipExpiresAt: "",
+        checkInDays: 0,
+        lastCheckInDate: "",
+        adsWatchedToday: 0,
+        lastAdDate: "",
+        lastSpinDate: "",
+        redeemedCoupons: [],
+        coinHistory: [{ title: "Bonus Pengguna Baru", amount: "+150 Koin", date: "Awal" }],
+        unlockedEps: {},
+        bookmarks: ["d1"],
+        likes: {},
+        comments: {
+          d1_1: [{ user: "Budi", text: "Plot twist-nya mantap banget!" }]
+        },
+        settings: {
+          vip: false,
+          autoNext: true,
+          audio: true,
+          subtitle: true,
+          speed: 1,
+          quality: "720p"
+        }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+            ...parsed,
+            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
+          };
+        } catch (err) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      let activeGenre = "Semua";
+      let searchQuery = "";
+      let currentDramaId = "d1";
+      let currentEp = 1;
+      let progress = 0;
+      let lastFrame = performance.now();
+      let selectedWallet = "GoPay";
+      let selectedExchangeCoins = 1000;
+      let selectedExchangeRp = "Rp 10.000";
+      let selectedVipPlan = { name: "1 Bulan", price: "Rp 29.000", days: 30 };
+      let selectedVipWallet = "GoPay";
+      let audioCtx = null;
+
+      // Hold 2x state (YouTube Shorts / Reels style)
+      let holdTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let isPressing = false;
+      let isHolding2x = false;
+      let isLocked2x = false;
+      let savedSpeedBeforeHold = 1;
+      let lastTap = 0;
+      let lastPointerEndTime = 0;
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function playTone(freq = 520, duration = 0.08) {
+        if (!state.settings.audio) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.05;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (err) {}
+      }
+
+      function makePosterSVG(d) {
+        return `<svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g_${d.id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${d.color1}"/>
+              <stop offset="100%" stop-color="${d.color2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="240" height="320" fill="url(#g_${d.id})"/>
+          <circle cx="190" cy="70" r="56" fill="rgba(255,255,255,0.12)"/>
+          <circle cx="48" cy="250" r="70" fill="rgba(0,0,0,0.22)"/>
+          <text x="18" y="268" fill="#ffffff" font-size="18" font-weight="800" font-family="Arial,sans-serif">${d.title.slice(0, 18)}</text>
+          <text x="18" y="292" fill="rgba(255,255,255,0.8)" font-size="12" font-weight="700" font-family="Arial,sans-serif">${d.episodes} Episode • HD</text>
+        </svg>`;
+      }
+
+      function getCurrentDrama() {
+        return DRAMAS.find(d => d.id === currentDramaId) || DRAMAS[0];
+      }
+
+      function isVipActive() {
+        if (!state.isVip) return false;
+        if (!state.vipExpiresAt) return true;
+        return new Date(state.vipExpiresAt).getTime() > Date.now();
+      }
+
+      function isEpUnlocked(dramaId, ep) {
+        if (ep <= 2) return true;
+        if (isVipActive() || state.settings.vip) return true;
+        return !!state.unlockedEps[`${dramaId}_${ep}`];
+      }
+
+      function addCoinHistory(title, amount) {
+        state.coinHistory.unshift({
+          title,
+          amount,
+          date: todayStr()
+        });
+        if (state.coinHistory.length > 30) state.coinHistory.length = 30;
+      }
+
+      function syncCoinsAndSettingsUI() {
+        document.getElementById("topCoinText").textContent = state.coins;
+        document.getElementById("rewardCoinText").textContent = state.coins;
+        document.getElementById("profileCoinText").textContent = state.coins;
+        document.getElementById("ytAutoNextToggle").checked = !!state.settings.autoNext;
+        document.getElementById("ytAudioToggle").checked = !!state.settings.audio;
+        document.getElementById("ytSubStatus").textContent = state.settings.subtitle ? "Aktif" : "Nonaktif";
+        document.getElementById("ytQualitySelect").value = state.settings.quality || "720p";
+
+        const isClean = document.getElementById("playerStage").classList.contains("clean-ui");
+        document.getElementById("ytCleanStatus").textContent = isClean ? "Bersih" : "Normal";
+
+        document.querySelectorAll("#ytSpeedPills .speed-pill").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.speed) === Number(state.settings.speed));
+        });
+      }
+
+      function switchView(viewId) {
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        const target = document.getElementById(viewId);
+        if (target) target.classList.add("active");
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.view === viewId);
+        });
+
+        if (viewId === "viewHome") renderHome();
+        if (viewId === "viewWatch") {
+          resizeCanvas();
+          updatePlayerUI();
+        }
+        if (viewId === "viewFav") renderFav();
+        if (viewId === "viewReward") renderReward();
+        if (viewId === "viewProfile") renderProfile();
+      }
+
+      function renderGenres() {
+        const genres = ["Semua", ...new Set(DRAMAS.map(d => d.genre))];
+        const row = document.getElementById("genreRow");
+        row.innerHTML = genres.map(g => `<button type="button" class="filter-chip ${g === activeGenre ? "active" : ""}" data-genre="${g}">${g}</button>`).join("");
+        row.querySelectorAll(".filter-chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeGenre = btn.dataset.genre;
+            renderGenres();
+            renderHome();
+          });
+        });
+      }
+
+      function renderDramaCard(d) {
+        return `<div class="drama-card" data-open="${d.id}">
+          <div class="poster-box">${makePosterSVG(d)}<span class="poster-tag">${d.genre}</span></div>
+          <div class="card-body">
+            <div class="card-title">${d.title}</div>
+            <div class="card-meta">${d.episodes} Ep • ❤️ ${d.likes}</div>
+          </div>
+        </div>`;
+      }
+
+      function renderHome() {
+        const list = DRAMAS.filter(d => {
+          const matchG = activeGenre === "Semua" || d.genre === activeGenre;
+          const q = searchQuery.toLowerCase();
+          const matchQ = !q || d.title.toLowerCase().includes(q) || d.genre.toLowerCase().includes(q);
+          return matchG && matchQ;
+        });
+        document.getElementById("catalogCount").textContent = `${list.length} Judul`;
+        const grid = document.getElementById("homeGrid");
+        grid.innerHTML = list.map(renderDramaCard).join("");
+        grid.querySelectorAll("[data-open]").forEach(card => {
+          card.addEventListener("click", () => openDrama(card.dataset.open, 1));
+        });
+        syncCoinsAndSettingsUI();
+      }
+
+      function renderFav() {
+        const favs = DRAMAS.filter(d => state.bookmarks.includes(d.id));
+        document.getElementById("favCount").textContent = `${favs.length} Judul`;
+        const grid = document.getElementById("favGrid");
+        if (!favs.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 10px;font-size:13px;">Belum ada drama disimpan. Tekan 🔖 saat menonton.</div>`;
+          return;
+        }
+        grid.innerHTML = favs.map(renderDramaCard).join("");
+        grid.querySelectorAll("[data-open]").forEach(card => {
+          card.addEventListener("click", () => openDrama(card.dataset.open, 1));
+        });
+      }
+
+      function renderReward() {
+        syncCoinsAndSettingsUI();
+        const t = todayStr();
+        if (state.lastAdDate !== t) {
+          state.adsWatchedToday = 0;
+          state.lastAdDate = t;
+        }
+        document.getElementById("checkInProgress").textContent = `${state.checkInDays} / 7`;
+        const rewards = [10, 15, 20, 25, 30, 40, 80];
+        document.getElementById("checkInGrid").innerHTML = rewards.map((amt, i) => {
+          const done = i < state.checkInDays;
+          return `<div class="checkin-day ${done ? "done" : ""}">H${i + 1}<b>+${amt}</b></div>`;
+        }).join("");
+
+        const checkedToday = state.lastCheckInDate === t;
+        const btnCI = document.getElementById("btnCheckIn");
+        btnCI.disabled = checkedToday;
+        btnCI.textContent = checkedToday ? "Sudah Check-in Hari Ini ✓" : "Klaim Check-in Hari Ini";
+
+        const sisaAd = Math.max(0, 5 - state.adsWatchedToday);
+        document.getElementById("adQuotaText").textContent = `Sisa ${sisaAd}/5 hari ini (+20 Koin)`;
+        document.getElementById("spinStatusText").textContent = state.lastSpinDate === t ? "Sudah dipakai hari ini" : "1x putaran gratis setiap hari";
+
+        document.getElementById("coinHistoryList").innerHTML = state.coinHistory.map(h => `
+          <div class="list-row">
+            <div><b>${h.title}</b><small>${h.date}</small></div>
+            <span style="font-size:12.5px;font-weight:800;color:${h.amount.startsWith("+") ? "var(--success)" : "#fda4af"};">${h.amount}</span>
+          </div>
+        `).join("");
+      }
+
+      function renderProfile() {
+        document.getElementById("avatarBox").innerHTML = AVATARS[state.avatarIdx % AVATARS.length];
+        document.getElementById("profileName").textContent = state.username;
+        const vipActive = isVipActive();
+        const badge = document.getElementById("profileVipBadge");
+        badge.textContent = vipActive ? `VIP Aktif • ${state.vipPlanName}` : "Member Reguler";
+        badge.classList.toggle("active", vipActive);
+
+        const activeBox = document.getElementById("vipActiveBox");
+        if (vipActive && state.vipExpiresAt) {
+          const expStr = new Date(state.vipExpiresAt).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          });
+          activeBox.style.display = "block";
+          activeBox.innerHTML = `Status: <b>VIP Member Aktif (${state.vipPlanName})</b><br>Berlaku hingga: <b>${expStr}</b><br><span style="color:#cbd5e1;">Semua episode (Ep 3+) terbuka otomatis.</span>`;
+        } else {
+          activeBox.style.display = "none";
+        }
+        syncCoinsAndSettingsUI();
+      }
+
+      function openDrama(id, ep = 1) {
+        currentDramaId = id;
+        currentEp = ep;
+        progress = 0;
+        isLocked2x = false;
+        document.getElementById("playerStage").classList.remove("locked-2x", "holding-2x");
+        switchView("viewWatch");
+      }
+
+      function updatePlayerUI() {
+        const d = getCurrentDrama();
+        const key = `${d.id}_${currentEp}`;
+        document.getElementById("playerEpBadge").textContent = `Ep ${currentEp} / ${d.episodes}`;
+        document.getElementById("playerTitle").textContent = d.title;
+        document.getElementById("playerSub").textContent = `${d.genre} • Episode ${currentEp} • ${state.settings.quality || "720p"}`;
+
+        const liked = !!state.likes[key];
+        document.getElementById("btnLike").classList.toggle("active", liked);
+        document.getElementById("likeCount").textContent = d.likes + (liked ? 1 : 0);
+
+        const comments = state.comments[key] || [];
+        document.getElementById("commentCount").textContent = comments.length;
+
+        const saved = state.bookmarks.includes(d.id);
+        document.getElementById("btnBookmark").classList.toggle("active", saved);
+        document.getElementById("bookmarkText").textContent = saved ? "Tersimpan" : "Simpan";
+
+        document.getElementById("subtitleBox").style.display = state.settings.subtitle ? "block" : "none";
+        document.getElementById("lockOverlay").classList.toggle("show", !isEpUnlocked(d.id, currentEp));
+        syncCoinsAndSettingsUI();
+      }
+
+      function renderComments() {
+        const key = `${currentDramaId}_${currentEp}`;
+        const list = state.comments[key] || [];
+        const box = document.getElementById("commentList");
+        if (!list.length) {
+          box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:16px;font-size:12.5px;">Belum ada komentar. Jadilah yang pertama!</div>`;
+          return;
+        }
+        box.innerHTML = list.map(c => `
+          <div class="list-row">
+            <div><b>${c.user}</b><small style="color:var(--text);">${c.text}</small></div>
+          </div>
+        `).join("");
+      }
+
+      // Canvas Cinematic Engine
+      const canvas = document.getElementById("playerCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const stage = document.getElementById("playerStage");
+        const r = stage.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(r.width * dpr);
+        canvas.height = Math.floor(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderFrame(now) {
+        const dt = Math.min(0.1, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        const isWatchActive = document.getElementById("viewWatch").classList.contains("active");
+        if (isWatchActive) {
+          const d = getCurrentDrama();
+          const unlocked = isEpUnlocked(d.id, currentEp);
+          const speed = Number(state.settings.speed) || 1;
+          if (unlocked) {
+            progress += dt * 0.065 * speed;
+            if (progress >= 1) {
+              progress = 0;
+              if (state.settings.autoNext && currentEp < d.episodes) {
+                currentEp++;
+                updatePlayerUI();
+              }
+            }
+          }
+
+          document.getElementById("progressFill").style.width = `${Math.min(100, progress * 100)}%`;
+          const lineIdx = Math.min(d.lines.length - 1, Math.floor(progress * d.lines.length));
+          document.getElementById("subtitleText").textContent = d.lines[lineIdx];
+
+          const w = canvas.clientWidth || 360;
+          const h = canvas.clientHeight || 640;
+          const t = now * 0.001 * speed;
+
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, d.color1);
+          grad.addColorStop(1, d.color2);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = "rgba(255,255,255,0.08)";
+          ctx.beginPath();
+          ctx.arc(w * 0.5 + Math.sin(t * 0.9) * 40, h * 0.36 + Math.cos(t * 0.7) * 24, 110, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "rgba(0,0,0,0.22)";
+          ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.font = "800 22px Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(d.title, w / 2, h * 0.43);
+
+          ctx.fillStyle = "rgba(255,255,255,0.72)";
+          ctx.font = "700 13px Arial, sans-serif";
+          ctx.fillText(`Episode ${currentEp} • ${speed}× • ${state.settings.quality || "720p"}`, w / 2, h * 0.475);
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      // Navigation
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchView(btn.dataset.view));
+      });
+      document.getElementById("topCoinBtn").addEventListener("click", () => switchView("viewReward"));
+      document.getElementById("btnGoReward").addEventListener("click", () => switchView("viewReward"));
+      document.getElementById("btnBackHome").addEventListener("click", () => switchView("viewHome"));
+      document.getElementById("heroWatchBtn").addEventListener("click", () => openDrama("d1", 1));
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value;
+        renderHome();
+      });
+
+      // Player actions
+      document.getElementById("btnLike").addEventListener("click", () => {
+        const key = `${currentDramaId}_${currentEp}`;
+        state.likes[key] = !state.likes[key];
+        saveState();
+        updatePlayerUI();
+        playTone(640, 0.08);
+      });
+      document.getElementById("btnBookmark").addEventListener("click", () => {
+        const idx = state.bookmarks.indexOf(currentDramaId);
+        if (idx >= 0) {
+          state.bookmarks.splice(idx, 1);
+          showToast("Dihapus dari Favorit.");
+        } else {
+          state.bookmarks.push(currentDramaId);
+          showToast("Disimpan ke Favorit!");
+        }
+        saveState();
+        updatePlayerUI();
+      });
+      document.getElementById("btnComment").addEventListener("click", () => {
+        renderComments();
+        document.getElementById("commentModal").classList.add("show");
+      });
+      document.getElementById("commentForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const input = document.getElementById("commentInput");
+        const text = input.value.trim();
+        if (!text) return;
+        const key = `${currentDramaId}_${currentEp}`;
+        if (!state.comments[key]) state.comments[key] = [];
+        state.comments[key].push({ user: state.username, text });
+        input.value = "";
+        saveState();
+        renderComments();
+        updatePlayerUI();
+      });
+      document.getElementById("btnShare").addEventListener("click", () => {
+        const d = getCurrentDrama();
+        const temp = document.createElement("textarea");
+        temp.value = `Nonton "${d.title}" Ep ${currentEp} di DramaKilat!`;
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand("copy"); } catch (err) {}
+        temp.remove();
+        showToast("Teks undangan disalin!");
+      });
+      document.getElementById("btnRestoreUI").addEventListener("click", () => {
+        document.getElementById("playerStage").classList.remove("clean-ui");
+        syncCoinsAndSettingsUI();
+      });
+
+      // Unlock Episode
+      document.getElementById("btnUnlockCoin").addEventListener("click", () => {
+        if (state.coins < 30) {
+          showToast("Koin tidak cukup (butuh 30 Koin).");
+          return;
+        }
+        state.coins -= 30;
+        state.unlockedEps[`${currentDramaId}_${currentEp}`] = true;
+        addCoinHistory(`Buka Ep ${currentEp}`, "-30 Koin");
+        saveState();
+        updatePlayerUI();
+        showToast("Episode berhasil dibuka!");
+      });
+
+      function runSimulatedAd(onDone) {
+        let sec = 5;
+        document.getElementById("adCountdown").textContent = sec;
+        document.getElementById("adModal").classList.add("show");
+        const iv = setInterval(() => {
+          sec--;
+          document.getElementById("adCountdown").textContent = sec;
+          if (sec <= 0) {
+            clearInterval(iv);
+            document.getElementById("adModal").classList.remove("show");
+            onDone();
+          }
+        }, 1000);
+      }
+
+      document.getElementById("btnUnlockAd").addEventListener("click", () => {
+        runSimulatedAd(() => {
+          state.unlockedEps[`${currentDramaId}_${currentEp}`] = true;
+          saveState();
+          updatePlayerUI();
+          showToast("Episode terbuka lewat iklan!");
+        });
+      });
+
+      // YouTube Shorts Menu (⋮)
+      document.getElementById("btnPlayerMenu").addEventListener("click", () => {
+        syncCoinsAndSettingsUI();
+        document.getElementById("playerMenuModal").classList.add("show");
+      });
+      document.getElementById("ytMenuDesc").addEventListener("click", () => {
+        const d = getCurrentDrama();
+        document.getElementById("playerMenuModal").classList.remove("show");
+        document.getElementById("descTitle").textContent = d.title;
+        document.getElementById("descMeta").textContent = `${d.genre} • ${d.episodes} Episode • Kualitas ${state.settings.quality || "720p"}`;
+        document.getElementById("descBody").textContent = d.lines.join(" ");
+        document.getElementById("descModal").classList.add("show");
+      });
+      document.getElementById("ytMenuClean").addEventListener("click", () => {
+        document.getElementById("playerStage").classList.toggle("clean-ui");
+        document.getElementById("playerMenuModal").classList.remove("show");
+        syncCoinsAndSettingsUI();
+      });
+      document.getElementById("ytMenuSub").addEventListener("click", () => {
+        state.settings.subtitle = !state.settings.subtitle;
+        saveState();
+        updatePlayerUI();
+        showToast(`Subtitle ${state.settings.subtitle ? "diaktifkan" : "dinonaktifkan"}.`);
+      });
+      document.getElementById("ytQualitySelect").addEventListener("change", e => {
+        state.settings.quality = e.target.value;
+        saveState();
+        updatePlayerUI();
+        showToast(`Kualitas video diatur ke ${e.target.value}.`);
+      });
+      document.querySelectorAll("#ytSpeedPills .speed-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.settings.speed = Number(btn.dataset.speed);
+          isLocked2x = false;
+          document.getElementById("playerStage").classList.remove("locked-2x");
+          saveState();
+          updatePlayerUI();
+          showToast(`Kecepatan putar: ${state.settings.speed}×`);
+        });
+      });
+      document.getElementById("ytMenuNotInterested").addEventListener("click", () => {
+        document.getElementById("playerMenuModal").classList.remove("show");
+        showToast("Rekomendasi serupa akan dikurangi.");
+      });
+      document.getElementById("ytMenuReport").addEventListener("click", () => {
+        document.getElementById("playerMenuModal").classList.remove("show");
+        document.getElementById("reportModal").classList.add("show");
+      });
+      document.querySelectorAll("[data-report]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("reportModal").classList.remove("show");
+          showToast(`Laporan dikirim: ${btn.dataset.report}`);
+        });
+      });
+      document.getElementById("ytAutoNextToggle").addEventListener("change", e => {
+        state.settings.autoNext = e.target.checked;
+        saveState();
+      });
+      document.getElementById("ytAudioToggle").addEventListener("change", e => {
+        state.settings.audio = e.target.checked;
+        saveState();
+      });
+
+      // Rewards Tab
+      document.getElementById("btnCheckIn").addEventListener("click", () => {
+        const t = todayStr();
+        if (state.lastCheckInDate === t) return;
+        const rewards = [10, 15, 20, 25, 30, 40, 80];
+        const idx = state.checkInDays % 7;
+        const gain = rewards[idx];
+        state.coins += gain;
+        state.checkInDays = idx + 1;
+        state.lastCheckInDate = t;
+        addCoinHistory(`Check-in Hari ${state.checkInDays}`, `+${gain} Koin`);
+        saveState();
+        renderReward();
+        showToast(`Check-in berhasil! +${gain} Koin`);
+      });
+      document.getElementById("btnWatchAdCoin").addEventListener("click", () => {
+        const t = todayStr();
+        if (state.lastAdDate !== t) {
+          state.adsWatchedToday = 0;
+          state.lastAdDate = t;
+        }
+        if (state.adsWatchedToday >= 5) {
+          showToast("Kuota iklan hari ini habis.");
+          return;
+        }
+        runSimulatedAd(() => {
+          state.adsWatchedToday++;
+          state.coins += 20;
+          addCoinHistory("Iklan Koin Simulasi", "+20 Koin");
+          saveState();
+          renderReward();
+          showToast("Hadiah +20 Koin diterima!");
+        });
+      });
+      document.getElementById("btnSpinWheel").addEventListener("click", () => {
+        const t = todayStr();
+        if (state.lastSpinDate === t) {
+          showToast("Roda bonus sudah dipakai hari ini.");
+          return;
+        }
+        const pool = [10, 20, 30, 50, 75];
+        const gain = pool[Math.floor(Math.random() * pool.length)];
+        state.coins += gain;
+        state.lastSpinDate = t;
+        addCoinHistory("Roda Bonus Harian", `+${gain} Koin`);
+        saveState();
+        renderReward();
+        showToast(`Selamat! Dapat +${gain} Koin dari Roda Bonus!`);
+      });
+      document.getElementById("btnOpenCoupon").addEventListener("click", () => {
+        document.getElementById("couponModal").classList.add("show");
+      });
+      document.getElementById("btnSubmitCoupon").addEventListener("click", () => {
+        const code = document.getElementById("couponInput").value.trim().toUpperCase();
+        const table = { KILAT50: 50, VIP100: 100, DRAMA30: 30 };
+        if (!table[code]) {
+          showToast("Kode kupon tidak valid.");
+          return;
+        }
+        if (state.redeemedCoupons.includes(code)) {
+          showToast("Kupon sudah pernah digunakan.");
+          return;
+        }
+        state.redeemedCoupons.push(code);
+        state.coins += table[code];
+        addCoinHistory(`Kupon ${code}`, `+${table[code]} Koin`);
+        document.getElementById("couponInput").value = "";
+        document.getElementById("couponModal").classList.remove("show");
+        saveState();
+        renderReward();
+        showToast(`Kupon ${code} berhasil! +${table[code]} Koin`);
+      });
+
+      // Exchange E-Wallet (GoPay, ShopeePay, DANA)
+      document.getElementById("btnOpenExchange").addEventListener("click", () => {
+        document.getElementById("exchangeModal").classList.add("show");
+      });
+      document.querySelectorAll("#ewalletGrid .ewallet-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#ewalletGrid .ewallet-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedWallet = btn.dataset.wallet;
+          document.getElementById("ewalletLabel").textContent = `Nomor ${selectedWallet}`;
+          document.getElementById("ewalletNumber").placeholder = `Contoh Nomor ${selectedWallet}: 081234567890`;
+          document.getElementById("btnSubmitExchange").textContent = `Konfirmasi Penukaran ${selectedWallet}`;
+        });
+      });
+      document.querySelectorAll("#nominalGrid .nominal-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#nominalGrid .nominal-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedExchangeCoins = Number(btn.dataset.coins);
+          selectedExchangeRp = btn.dataset.rp;
+        });
+      });
+      document.getElementById("btnSubmitExchange").addEventListener("click", () => {
+        const num = document.getElementById("ewalletNumber").value.trim();
+        if (num.length < 9) {
+          showToast(`Masukkan nomor ${selectedWallet} yang valid.`);
+          return;
+        }
+        if (state.coins < selectedExchangeCoins) {
+          showToast(`Koin tidak cukup (butuh ${selectedExchangeCoins} Koin).`);
+          return;
+        }
+        state.coins -= selectedExchangeCoins;
+        addCoinHistory(`Tukar ${selectedWallet} ${selectedExchangeRp}`, `-${selectedExchangeCoins} Koin`);
+        document.getElementById("exchangeModal").classList.remove("show");
+        saveState();
+        renderReward();
+        showToast(`Penukaran ${selectedExchangeRp} ke ${selectedWallet} diproses!`);
+      });
+
+      // Profile Tab
+      document.getElementById("avatarBox").addEventListener("click", () => {
+        state.avatarIdx = (state.avatarIdx + 1) % AVATARS.length;
+        saveState();
+        renderProfile();
+      });
+
+      // VIP Member Plans & Checkout Modal
+      document.querySelectorAll("#vipPlansGrid .vip-plan-card").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedVipPlan = {
+            name: card.dataset.plan,
+            price: card.dataset.price,
+            days: Number(card.dataset.days)
+          };
+          document.getElementById("checkoutPlanName").textContent = `VIP ${selectedVipPlan.name}`;
+          document.getElementById("checkoutPlanPrice").textContent = selectedVipPlan.price;
+          document.getElementById("checkoutPlanDuration").textContent = `Durasi: ${selectedVipPlan.days} hari • Semua episode terbuka`;
+          document.getElementById("vipCheckoutModal").classList.add("show");
+        });
+      });
+      document.querySelectorAll("#vipWalletGrid .ewallet-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#vipWalletGrid .ewallet-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedVipWallet = btn.dataset.wallet;
+        });
+      });
+      document.getElementById("btnConfirmVip").addEventListener("click", () => {
+        const expDate = new Date(Date.now() + selectedVipPlan.days * 86400000);
+        state.isVip = true;
+        state.vipPlanName = selectedVipPlan.name;
+        state.vipExpiresAt = expDate.toISOString();
+        addCoinHistory(`Langganan VIP ${selectedVipPlan.name} (${selectedVipWallet})`, selectedVipPlan.price);
+        saveState();
+        document.getElementById("vipCheckoutModal").classList.remove("show");
+        renderProfile();
+        updatePlayerUI();
+        playTone(720, 0.12);
+        showToast(`VIP ${selectedVipPlan.name} aktif! Semua episode terbuka.`);
+      });
+
+      document.getElementById("btnEditName").addEventListener("click", () => {
+        document.getElementById("nameInput").value = state.username;
+        document.getElementById("nameModal").classList.add("show");
+      });
+      document.getElementById("btnSaveName").addEventListener("click", () => {
+        const val = document.getElementById("nameInput").value.trim();
+        if (!val) return;
+        state.username = val;
+        saveState();
+        document.getElementById("nameModal").classList.remove("show");
+        renderProfile();
+        showToast("Nama pengguna diperbarui.");
+      });
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("show");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        document.getElementById("resetModal").classList.remove("show");
+        renderProfile();
+        renderHome();
+        showToast("Data berhasil direset.");
+      });
+
+      // Close Modals
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.close).classList.remove("show");
+        });
+      });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", e => {
+          if (e.target === bd) bd.classList.remove("show");
+        });
+      });
+
+      // YouTube Shorts Hold 350ms -> 2x Speed (Pull down > 60px to lock) + Swipe + Double-Tap Heart
+      const stageEl = document.getElementById("playerStage");
+      const hintEl = document.getElementById("speed2xHint");
+
+      function isInteractiveTarget(target) {
+        return !!(target && (target.closest("button") || target.closest(".lock-overlay") || target.closest("input") || target.closest("select")));
+      }
+
+      function clearHoldTimer() {
+        isPressing = false;
+        if (holdTimer) {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+        }
+      }
+
+      function handlePressStart(clientX, clientY, target) {
+        if (isInteractiveTarget(target)) return;
+        startX = clientX;
+        startY = clientY;
+        isPressing = true;
+        isHolding2x = false;
+        if (holdTimer) clearTimeout(holdTimer);
+        if (isLocked2x) return;
+
+        holdTimer = setTimeout(() => {
+          if (!isPressing) return;
+          isHolding2x = true;
+          savedSpeedBeforeHold = Number(state.settings.speed) || 1;
+          state.settings.speed = 2;
+          stageEl.classList.add("holding-2x");
+          hintEl.textContent = "↓ Tarik ke bawah untuk mengunci kecepatan 2x";
+          updatePlayerUI();
+          playTone(540, 0.06);
+        }, 350);
+      }
+
+      function handlePressMove(clientX, clientY) {
+        if (!isPressing) return;
+        const dy = clientY - startY;
+        if (!isHolding2x) {
+          if (Math.hypot(clientX - startX, dy) > 14) {
+            clearHoldTimer();
+          }
+          return;
+        }
+        if (dy > 60 && !isLocked2x) {
+          isLocked2x = true;
+          stageEl.classList.remove("holding-2x");
+          stageEl.classList.add("locked-2x");
+          hintEl.textContent = "Kecepatan 2x terkunci (Ketuk untuk normal)";
+          playTone(680, 0.08);
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch (err) {}
+          }
+        }
+      }
+
+      function handlePressEnd(clientX, clientY, target) {
+        const wasHolding = isHolding2x;
+        clearHoldTimer();
+        if (wasHolding) {
+          isHolding2x = false;
+          stageEl.classList.remove("holding-2x");
+          if (!isLocked2x) {
+            state.settings.speed = savedSpeedBeforeHold;
+            updatePlayerUI();
+          }
+          return;
+        }
+        if (isInteractiveTarget(target)) return;
+
+        const now = Date.now();
+        if (now - lastPointerEndTime < 80) return;
+        lastPointerEndTime = now;
+
+        const dy = clientY - startY;
+        const d = getCurrentDrama();
+
+        if (Math.abs(dy) > 55) {
+          if (dy < 0 && currentEp < d.episodes) {
+            currentEp++;
+            progress = 0;
+            updatePlayerUI();
+          } else if (dy > 0 && currentEp > 1) {
+            currentEp--;
+            progress = 0;
+            updatePlayerUI();
+          }
+          return;
+        }
+
+        if (isLocked2x) {
+          isLocked2x = false;
+          state.settings.speed = 1;
+          stageEl.classList.remove("locked-2x");
+          updatePlayerUI();
+          showToast("Kecepatan kembali normal (1×).");
+          return;
+        }
+
+        if (now - lastTap < 280) {
+          state.likes[`${currentDramaId}_${currentEp}`] = true;
+          saveState();
+          updatePlayerUI();
+          playTone(660, 0.1);
+          const heart = document.createElement("div");
+          heart.className = "floating-heart";
+          heart.textContent = "❤️";
+          const rect = stageEl.getBoundingClientRect();
+          heart.style.left = `${clientX - rect.left}px`;
+          heart.style.top = `${clientY - rect.top}px`;
+          stageEl.appendChild(heart);
+          setTimeout(() => heart.remove(), 680);
+        }
+        lastTap = now;
+      }
+
+      stageEl.addEventListener("pointerdown", e => handlePressStart(e.clientX, e.clientY, e.target));
+      stageEl.addEventListener("pointermove", e => handlePressMove(e.clientX, e.clientY));
+      stageEl.addEventListener("pointerup", e => handlePressEnd(e.clientX, e.clientY, e.target));
+      stageEl.addEventListener("pointercancel", clearHoldTimer);
+
+      stageEl.addEventListener("touchstart", e => {
+        if (e.touches && e.touches[0]) handlePressStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      stageEl.addEventListener("touchmove", e => {
+        if (e.touches && e.touches[0]) handlePressMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      stageEl.addEventListener("touchend", e => {
+        if (e.changedTouches && e.changedTouches[0]) {
+          handlePressEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY, e.target);
+        } else {
+          clearHoldTimer();
+        }
+      }, { passive: true });
+      stageEl.addEventListener("touchcancel", clearHoldTimer, { passive: true });
+
+      stageEl.addEventListener("mousedown", e => handlePressStart(e.clientX, e.clientY, e.target));
+      stageEl.addEventListener("mousemove", e => handlePressMove(e.clientX, e.clientY));
+      stageEl.addEventListener("mouseup", e => handlePressEnd(e.clientX, e.clientY, e.target));
+      stageEl.addEventListener("mouseleave", clearHoldTimer);
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Init
+      renderGenres();
+      renderHome();
+      renderProfile();
+      resizeCanvas();
+      requestAnimationFrame(renderFrame);
+    });
+  </script>
+</body>
+</html>
